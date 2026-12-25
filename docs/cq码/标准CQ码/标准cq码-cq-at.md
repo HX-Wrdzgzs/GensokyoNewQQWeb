@@ -68,6 +68,14 @@ import TryInPlayground from '../../components/cq/TryInPlayground.vue'
 
 同普通文本路径，@ 转为 `<@OpenID>` 嵌入正文。
 
+### @全体（`qq=all`，官方 2026-12-11 新增）
+
+- **标准 OneBot**：`[CQ:at,qq=all]` 不是 OneBot V11 定义的参数值，属 go-cqhttp 风格写法约定，按项目扩展能力说明。
+- **QQ 官方**：群聊 @全部成员由官方标签 `<qqbot-at-everyone />` 承载；发送者需为群管理员、每群每自然日仅 1 次，这些约束由平台强制。
+- **Gensokyo 扩展**：群聊出站（CQ 文本 + Markdown 全路径）将 `[CQ:at,qq=all]` 渲染为 `<qqbot-at-everyone />`；C2C 路径剥离不产出。QQ 侧约束仓库不校验，真实渲染与限额待联调确认。
+
+详见 [扩展 CQ:at 的 @全员](../扩展CQ码/扩展cq码-cq-at.md)。
+
 ### add_at_group 配置
 
 当 `add_at_group=true` 时，出站群消息会自动在开头添加 `[CQ:at,qq=AppID]`（@Bot 自身），仅在全量群消息（`GROUP_MESSAGE_CREATE`）中生效。
@@ -92,7 +100,7 @@ await bot.send_group_msg(
 
 ```text
 [CQ:at,qq=12345]
-[CQ:at,qq=all]    // @全体成员（QQ Bot API 可能不支持）
+[CQ:at,qq=all]    // @全体成员（官方 2026-12-11 新增，群聊渲染为 <qqbot-at-everyone />）
 ```
 
 ## 注意

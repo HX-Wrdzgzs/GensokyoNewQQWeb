@@ -82,7 +82,7 @@ export const CQ_META = Object.freeze({
   card: {
     label: '图文卡片',
     badge: 'CD',
-    desc: '图文卡片（msg_type=8，群聊）：title / description / url / pic_url 四字段必填，缺任一项整条消息返回 1400。',
+    desc: '图文卡片（msg_type=8，群聊 / 单聊）：四字段为官方要求；Go 版不做本地预校验——pic / url 缺失时本地丢弃卡片、正文照常发送，title / desc 不合规由官方回 1400。',
     highlight: ['title', 'description', 'url', 'pic_url'],
     bareNote: '无参裸码：码被移除且无产物（后端口径）。'
   },

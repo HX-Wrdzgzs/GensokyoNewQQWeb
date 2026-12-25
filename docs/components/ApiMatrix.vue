@@ -5,7 +5,7 @@ const searchFilter = ref('')
 const currentTab = ref('all')
 
 const matrixItems = [
-  { id: 'api-send-private-msg', name: '/send_private_msg', type: 'api', status: 'supported', desc: '发送 C2C 私聊消息' },
+  { id: 'api-send-private-msg', name: '/send_private_msg', type: 'api', status: 'supported', desc: '发送 C2C 私聊消息；可选 suggest_prompt 建议追问参数（≤3 条）' },
   { id: 'api-send-group-msg', name: '/send_group_msg', type: 'api', status: 'supported', desc: '发送 QQ 群消息' },
   { id: 'api-send-msg', name: '/send_msg', type: 'api', status: 'adapted', desc: '按消息类型路由发送；具体行为受 QQ 官方场景限制' },
   { id: 'api-delete-msg', name: '/delete_msg', type: 'api', status: 'adapted', desc: '撤回消息；可撤回范围取决于官方接口权限' },
@@ -43,13 +43,14 @@ const matrixItems = [
   { id: 'ext-get-group-whole-ban', name: 'get_group_whole_ban', type: 'ext', status: 'extended', desc: '查询群全员禁言状态' },
   { id: 'ext-send-to-group', name: 'send_to_group', type: 'ext', status: 'extended', desc: 'send_group_msg 的项目别名' },
   { id: 'ext-send-group-msg-raw', name: 'send_group_msg_raw', type: 'ext', status: 'extended', desc: '发送原始群消息数据' },
+  { id: 'ext-get-group-announces', name: 'get_group_announces', type: 'ext', status: 'extended', desc: '获取群公告列表（公告 / 入群须知，cursor 分页，白名单接口）' },
 
   { id: 'cq-text', name: '[CQ:text]', type: 'cq', status: 'supported', desc: '纯文本消息段；全场景，正文原样发送' },
   { id: 'cq-face', name: '[CQ:face]', type: 'cq', status: 'adapted', desc: 'QQ 表情；Go 入站不产出该码、出站按文本透传' },
   { id: 'cq-record', name: '[CQ:record]', type: 'cq', status: 'adapted', desc: '语音消息，包含格式转换处理' },
   { id: 'cq-voice', name: '[CQ:voice]', type: 'cq', status: 'adapted', desc: 'record 的同义别名；复用语音通道，legacy 字符串入参不消费该码' },
   { id: 'cq-video', name: '[CQ:video]', type: 'cq', status: 'adapted', desc: '短视频消息' },
-  { id: 'cq-at', name: '[CQ:at]', type: 'cq', status: 'adapted', desc: '@ 用户，并处理虚拟 ID 与 OpenID 映射' },
+  { id: 'cq-at', name: '[CQ:at]', type: 'cq', status: 'adapted', desc: '@ 用户，并处理虚拟 ID 与 OpenID 映射；qq=all 群聊渲染为 <qqbot-at-everyone />（C2C 剥离）' },
   { id: 'cq-share', name: '[CQ:share]', type: 'cq', status: 'unsupported', desc: '链接分享卡片；QQ Bot API 无对应接口，Gensokyo 两端均无解析与发送分支，入站也不上报' },
   { id: 'cq-location', name: '[CQ:location]', type: 'cq', status: 'unsupported', desc: '位置消息；QQ Bot API 无对应接口，Gensokyo 两端均无解析与发送分支' },
   { id: 'cq-music', name: '[CQ:music]', type: 'cq', status: 'adapted', desc: '音乐分享与自定义音乐分享' },
@@ -68,7 +69,7 @@ const matrixItems = [
   { id: 'cq-remove', name: '[CQ:remove]', type: 'cq', status: 'extended', desc: '撤回指定群消息（出站单向，需 user_id + msg_id）' },
   { id: 'cq-tts', name: '[CQ:tts]', type: 'cq', status: 'adapted', desc: '文本转语音' },
   { id: 'cq-file', name: '[CQ:file]', type: 'cq', status: 'extended', desc: '项目扩展文件上传' },
-  { id: 'cq-card', name: '[CQ:card]', type: 'cq', status: 'extended', desc: '图文卡片（msg_type=8）；群聊四字段必填，Go 版单聊无卡片路径' },
+  { id: 'cq-card', name: '[CQ:card]', type: 'cq', status: 'extended', desc: '图文卡片（msg_type=8）；群聊 / 单聊均支持（单聊 2026-12 接入），四字段为官方要求，Go 版不做本地预校验' },
   { id: 'cq-input_notify', name: '[CQ:input_notify]', type: 'cq', status: 'extended', desc: '单聊输入状态通知（msg_type=6）：正文前先展示「正在输入」' },
   { id: 'cq-stream', name: '[CQ:stream]', type: 'cq', status: 'extended', desc: '单聊流式消息：start→mid→finish 逐片展示' },
   { id: 'cq-keyboard', name: '[CQ:keyboard]', type: 'cq', status: 'extended', desc: '内嵌键盘（按钮消息）；按钮仅在 Markdown 消息下渲染' },

@@ -62,33 +62,20 @@ import TryInPlayground from '../../components/cq/TryInPlayground.vue'
 
 ## @全员（`qq=all`）
 
-官方 2026-10-26 起群聊支持 @全部成员，写法为字面标签 `<qqbot-at-everyone />`（文本与 Markdown 都认）。Gensokyo 提供两种等价入口，发送前统一归一为该标签：
+QQ 官方 2026-12-11 新增群聊 @全部成员能力，Gensokyo 于 2026-12 接入渲染。口径区分：
 
-| 写法 | 说明 |
-|------|------|
-| `[CQ:at,qq=all]` | 标准写法；亦接受宽松别名 `[CQ:at,qq=everyone]`、误带的附加参数（如 `[CQ:at,qq=all,name=all]`），以及参数空白写法（`[CQ:at, qq = all]`、`[CQ:at,qq = ALL]`）。 |
-| `<qqbot-at-everyone />` | 官方字面标签，原样保留；兼容手写无空格的 `<qqbot-at-everyone/>`。 |
+- **标准 OneBot**：`[CQ:at,qq=all]` 不是 OneBot V11 定义的参数值，属 go-cqhttp 风格写法约定，本站按项目扩展能力说明。
+- **QQ 官方**：群聊 @全部成员由官方标签 `<qqbot-at-everyone />` 承载；发送者需为群管理员、每群每自然日仅 1 次——这些约束由平台强制，仓库不校验。
+- **Gensokyo 扩展**：群聊出站（CQ 文本 + Markdown 全路径）将 `[CQ:at,qq=all]` 渲染为 `<qqbot-at-everyone />`（`handlers/message_parser.go` 的 `cqAtAllRe`）；C2C 路径剥离不产出（官方仅群聊场景有效），召回路径（`send_private_msg_wakeup`）同样剥离。
 
-行为：
-
-- 纯文本与 Markdown 两条出站路径都会归一；markdown 优先时，文本里的标签会迁移进 `markdown.content`，避免正文被清空后标签丢失。
-- 仅群聊支持；单聊消息中出现 @全员 直接回 `retcode=1400`。
-- 机器人需为群管理员（由平台判定）。
-- **每群每自然日仅可发送 1 次**。本地限流由 `enable_at_everyone_limit` 控制，默认 `true`；同日第 2 次回 `retcode=1400`。计数只在发送前占用，发送失败自动回滚，不会白吃当天配额。
-- 自然日固定按 `+08:00`（北京时间）切分，不受主机时区影响。计数落 idmap config 表 `at_everyone` section，跨重启保留。
-- 关闭 `enable_at_everyone_limit` 后本地既不计数也不拦截（官方限制仍在，超额由上游报错）。
-- 卡片与 @全员 同现回 `1400`：卡片会清空正文，@全员 标签无法承载；markdown 优先时不算冲突，卡片被丢弃。
-- Markdown 内容中缺少 `qq` 参数的 at 段（`[CQ:at]`、`[CQ:at,foo]`、`[CQ:at,qq=]`）回 `retcode=1400`，不静默发出原文；普通文本消息中的同类残缺段保持原样透传。
+示例：
 
 ```text
 [CQ:at,qq=all]各位早上好
 → <qqbot-at-everyone />各位早上好
 ```
 
-```yaml
-# config.yml
-enable_at_everyone_limit: true   # 群聊 @全员 每群每自然日 1 次的本地限流（默认开启）
-```
+> ⚠️ 真实渲染效果与官方限额（管理员判定、每日次数）待联调确认；仓库不做本地限流或预检。官方字面标签 `<qqbot-at-everyone />` 直接写在正文中原样透传。
 
 ## 写法
 

@@ -34,7 +34,7 @@
 | `send_group_forward_msg` | send_group_forward_msg.go | `q群 (Group Chat)` | 发送合并转发消息。 | 两侧 |
 | `set_group_ban` | set_group_ban.go | `q群 (Group Chat)` | 单人禁言，`duration` 秒数（0=解除禁言）。与 `[CQ:set_group,action=ban]` 共享实现底层。 | 两侧 |
 | `set_group_whole_ban` | set_group_whole_ban.go | `q群 (Group Chat)` | ⚠️ **固定失败（Go 行为）**：官方 POST /restrict_chat_setting 无全员禁言写入字段，返回 retcode 100（`handlers/set_group_whole_ban.go:38-44`）。与 `[CQ:set_group,action=whole_ban]` 共享实现底层。 | 两侧 |
-| `set_group_kick` | set_group_kick.go | `q群 (Group Chat)` | 批量移出群成员（单批≤20，`user_id`/`user_ids` 二选一、可合并去重），可同步拉黑。与 `[CQ:set_group,action=kick]` 共享实现底层。 | 两侧 |
+| `set_group_kick` | set_group_kick.go | `q群 (Group Chat)` | 批量移出群成员（单批≤20，`user_id`/`user_ids` 二选一、可合并去重）。`add_blacklist` 参数已于 2026-12 移除（传入 warn 忽略）。与 `[CQ:set_group,action=kick]` 共享实现底层。 | 两侧 |
 | `set_group_card` | set_group_card.go | `-` | QQ 官方 API 未提供设置群名片接口，明确失败回执（retcode 100，`handlers/set_group_card.go:12-14`）。 | 两侧 |
 | `.handle_quick_operation` | handle_quick_operation.go | `-` | OneBot 快速操作。 | 两侧 |
 | `.handle_quick_operation_async` | handle_quick_operation_async.go | `-` | OneBot 快速操作的 async action 名称。 | 两侧 |
@@ -67,6 +67,7 @@
 | [`delete_group_msg`](./扩展api/扩展api-delete_group_msg.md) | delete_group_msg.go | `q群 (Group Chat)` | 撤回群内指定用户或 Bot 自身的消息；支持自动查找最后一条消息。 | 两侧 |
 | [`get_group_join_request_list`](./扩展api/扩展api-get_group_join_request_list.md) | get_group_join_request_list.go | `q群 (Group Chat)` | 拉取入群申请列表，`cursor`/`limit` 分页（旧 `next_index` 兼容回退）；返回的 `group_id`/`user_id`/`flag` 可直接回传 `set_group_add_request` 审批。 | 两侧 |
 | [`get_group_bot_state`](./扩展api/扩展api-get_group_bot_state.md) | get_group_bot_state.go | `q群 (Group Chat)` | 获取机器人在群内状态（入群时间/可推送/角色）。 | 两侧 |
+| [`get_group_announces`](./扩展api/扩展api-get_group_announces.md) | get_group_announces.go | `q群 (Group Chat)` | 获取群公告列表（`cursor`/`limit` 分页，limit 默认 10 上限 50）；返回 `announces[]` 与 `next_cursor`，空列表归一 `[]`；错误码 11253 仅白名单。Go v017 新增（PR #77）；**Rust 重构版未注册**（`crates/gensokyo-actions/src/register.rs` 经 Rust/Refactor 分支核验，调用回未知 action 回执）。 | **仅 Go** |
 | [`join_approval_strategy_create`](./扩展api/扩展api-join_approval_strategy.md) | join_approval_strategy.go | `-` | 创建入群自动审批策略（`group_openids`/`group_ids` 二选一）。 | 两侧 |
 | [`join_approval_strategy_list`](./扩展api/扩展api-join_approval_strategy.md) | join_approval_strategy.go | `-` | 查询策略列表（`cursor`/`limit` 分页）。 | 两侧 |
 | [`join_approval_strategy_update`](./扩展api/扩展api-join_approval_strategy.md) | join_approval_strategy.go | `-` | 修改策略（`strategy_id` + `is_enable`/`expire_at`/`remark`/`op`+关联群）。 | 两侧 |

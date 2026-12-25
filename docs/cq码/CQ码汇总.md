@@ -36,12 +36,12 @@ Gensokyo 为适配 QQ Bot API 特有能力而扩展的 CQ 码类型。
 | `[CQ:active]` | `-` | 主动消息标记，强制走主动推送通道。 | [查看](./扩展CQ码/扩展cq码-cq-active.md) |
 | `[CQ:wakeup]` | `私聊 (C2C)` | C2C 互动召回（唤醒）消息标记，`userid` 指定目标用户（OpenID 或虚拟 ID）。 | [查看](./扩展CQ码/扩展cq码-cq-wakeup.md) |
 | `[CQ:remove]` | `q群 (Group Chat)` | 撤回指定群消息（出站单向，需 user_id + msg_id）。 | [查看](./扩展CQ码/扩展cq码-cq-remove.md) |
-| `[CQ:at]` | `q群 (Group Chat)` | @ 标签：纯文本出站转为 `@用户名 `，Markdown 出站转为 `<qqbot-at-user>` 标签。图文混合消息（msg_type=7）同样走纯文本转换路径；图文混合走 Markdown 路径（auto_md，msg_type=2）同样走 Markdown 转换路径（2026-08 修复）。 | [查看](./扩展CQ码/扩展cq码-cq-at.md) |
-| `[CQ:card]` | `q群 (Group Chat)` / `私聊 (C2C)` | 图文卡片消息（msg_type=8），参数顺序无关；`title` / `description` / `url` / `pic_url` **四字段必填**，缺任一项整条消息回 `1400`。 | [查看](./扩展CQ码/扩展cq码-cq-card.md) |
+| `[CQ:at]` | `q群 (Group Chat)` | @ 标签：纯文本出站转为 `@用户名 `，Markdown 出站转为 `<qqbot-at-user>` 标签；`[CQ:at,qq=all]` 群聊渲染为 `<qqbot-at-everyone />`（官方 2026-12-11 新增，C2C 剥离）。图文混合消息（msg_type=7）同样走纯文本转换路径；图文混合走 Markdown 路径（auto_md，msg_type=2）同样走 Markdown 转换路径（2026-08 修复）。 | [查看](./扩展CQ码/扩展cq码-cq-at.md) |
+| `[CQ:card]` | `q群 (Group Chat)` / `私聊 (C2C)` | 图文卡片消息（msg_type=8），参数顺序无关；单聊自 2026-12 支持（载荷与群聊同构）。四字段为官方要求，Go 版不做本地预校验：`pic` / `url` 缺失时本地丢弃卡片、正文照常发送，`title` / `desc` 不合规由官方回 `1400`。 | [查看](./扩展CQ码/扩展cq码-cq-card.md) |
 | `[CQ:input_notify]` | `私聊 (C2C)` | 输入状态通知，正文发送前先展示"正在输入"。 | [查看](./扩展CQ码/扩展cq码-cq-input_notify.md) |
 | `[CQ:stream]` | `私聊 (C2C)` | 流式消息，逐片展示实现打字机效果（start→mid→finish）。 | [查看](./扩展CQ码/扩展cq码-cq-stream.md) |
 | `[CQ:keyboard]` | `q群 (Group Chat)` / `C2C (私聊)` | 文本消息附加内嵌键盘（按钮消息）。⚠️ 按钮仅在 Markdown 消息下渲染，建议与 `[CQ:markdown]` 配合。 | [查看](./扩展CQ码/扩展cq码-cq-keyboard.md) |
-| `[CQ:set_group]` | `q群 (Group Chat)` | 出站动作统一码：成员禁言/解禁（`action=ban`）、⚠️ 全员禁言（`action=whole_ban` **固定失败**：官方 POST 无全员禁言写入字段）、入群申请审批（`action=add_request`）、审批策略执行/删除（`action=strategy_execute`/`strategy_delete`）、成员踢出（`action=kick`，批量≤20可同步拉黑）、黑名单增删（`action=blacklist_add`/`blacklist_del`）。 | [查看](./扩展CQ码/扩展cq码-cq-set_group.md) |
+| `[CQ:set_group]` | `q群 (Group Chat)` | 出站动作统一码：成员禁言/解禁（`action=ban`）、⚠️ 全员禁言（`action=whole_ban` **固定失败**：官方 POST 无全员禁言写入字段）、入群申请审批（`action=add_request`）、审批策略执行/删除（`action=strategy_execute`/`strategy_delete`）、成员踢出（`action=kick`，批量≤20；`add_blacklist` 参数已于 2026-12 移除，传入 warn 忽略）、黑名单增删（`action=blacklist_add`/`blacklist_del`）。 | [查看](./扩展CQ码/扩展cq码-cq-set_group.md) |
 | `[CQ:group_info]` | `q群 (Group Chat)` / `C2C (私聊)` | 群信息内容展开码：正文展开群名/群简报/成员数或三字段 JSON，支持指定群与失败 fallback，同群多码合并一次取数。⚠️ 需 `cq_parse_mode: new`；legacy/shadow 下该码不被识别会原文发出。 | [查看](./扩展CQ码/扩展cq码-cq-group_info.md) |
 
 ---

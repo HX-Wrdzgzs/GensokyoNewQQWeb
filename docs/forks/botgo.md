@@ -24,6 +24,16 @@
 
 > ⚠️ 完整本地 patch 清单需维护者补齐（相对 upstream 的 diff）。
 
+## 2026-12 变更（Phase 2 / Release017）
+
+- 新增 4 个事件常量、intent 映射与 payload dto：`GROUP_BOT_RECV_SCOPE_CHANGE`（旧 `GROUP_MSG_RECEIVE` / `GROUP_MSG_REJECT` 合并，官方 2026-12-18 下线）、`GROUP_BOT_PROACTIVE_MSG_CHANGE` / `GROUP_MEMBER_ROLE_CHANGE` / `GROUP_BOT_PERMISSION_CHANGE`。
+- `GroupInfo` 增 `owner_openid` / `owner_union_openid`；`BotInGroupState` 增 `admin_permissions`（固定 3 项 `remove_member` / `recall_others_message` / `at_all_members`，含群主授权状态）。
+- 新增 `GetGroupAnnounces` 接口（官方 `GET /v2/groups/{group_openid}/announces`；v2 实现 + v1 stub），对应 OneBot 扩展 action `get_group_announces`。
+- dto 增 `SuggestPrompts` 字段（对应 `send_private_msg` 新参数 `suggest_prompt`）。
+- 群消息 `mentions` 迁移为 `GroupMentionsUser` 值类型（8 字段：`id` / `username` / `bot` / `member_openid` / `member_role` / `is_you` / `scope` / `member_nickname`）。
+- `BatchRemoveMembersRequest` 删除 `add_to_member_blacklist` 字段（官方现行请求体仅 `member_openids`）。
+- 工程修复：`botgo/websocket/client/client.go` 循环变量捕获修复（botgo `go.mod` 声明 `go 1.21.1`，旧语义，`go vet` 红→绿）。
+
 ## 未来同步方式
 
 - 定期对比 upstream，仅将官方新增的稳定改动合并回本地 fork（`git fetch upstream` + cherry-pick）。

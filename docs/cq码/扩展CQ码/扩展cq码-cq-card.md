@@ -12,9 +12,9 @@ import TryInPlayground from '../../components/cq/TryInPlayground.vue'
 
 `[CQ:card]` 用于发送图文卡片消息（`msg_type=8`）。卡片消息会展示标题、描述、图片和跳转链接。
 
-范围（**两侧不同**）：
+范围：
 
-- **Go 版**：仅 `q群 (Group Chat)`。`msg_type=8` 的组装点只在 `handlers/send_group_msg.go` 的卡片分支与 `handlers/outbound_bridge.go` 的 `applyGroupCard` / `buildGroupCard`，`send_private_msg*.go` 里没有任何 card 组装路径 —— 单聊消息里写 `[CQ:card]` 不会得到卡片。
+- **Go 版**：`q群 (Group Chat)` / `私聊 (C2C)` —— 官方 2026-10-28 起单聊同样支持，2026-12 接入：`send_private_msg` / `send_private_msg_wakeup` 支持 `msg_type=8` 图文卡片，`[CQ:card]` 内联转换、纯卡片、wakeup 卡三路（`send_private_msg_wakeup` 原「丢弃 + warn」现支持）；群聊与单聊载荷同构（`card{type:"tuwen",content{...}}`），`tuwen` 字段经官方文档核验与群聊逐字段一致。
 - **Rust 重构版**：`q群 (Group Chat)` / `私聊 (C2C)`。群聊与单聊同构（`crates/gensokyo-runtime/src/deferred.rs` 的 `compose_card` 不按 target 分支），官方 2026-10-28 起单聊同样支持。
 
 ## 语法
@@ -63,11 +63,11 @@ import TryInPlayground from '../../components/cq/TryInPlayground.vue'
 
 ## 发送行为
 
-当 `[CQ:card]` 出现在 `send_group_msg` / `send_to_group` 的出站消息中时（**Go 版**只有这两个群聊 Action 有卡片路径；`send_private_msg` 的卡片路径**仅 Rust 重构版**具备）：
+当 `[CQ:card]` 出现在 `send_group_msg` / `send_to_group` / `send_private_msg` / `send_private_msg_wakeup` 的出站消息中时：
 
 1. CQ 码从消息文本中移除。
 2. 消息类型切换为 `msg_type=8`，发送图文卡片（`card{type:"tuwen",content{title,description,pic_url,url}}`）。
-3. 群聊展示带标题、描述、图片和跳转链接的卡片；单聊同样发送该卡片这一行为**只有 Rust 重构版**具备。
+3. 群聊与单聊均展示带标题、描述、图片和跳转链接的卡片（单聊 2026-12 接入；wakeup 卡一路 `send_private_msg_wakeup` 原「丢弃 + warn」现支持）。
 4. 消息正文（`content`）会被清空，卡片不会与文本拼接。
 5. 如果同一消息同时包含 `[CQ:markdown]`，markdown 优先级更高：卡片直接丢弃且不参与校验（避免一张坏卡片拦住合法的 markdown）。
 
@@ -87,7 +87,7 @@ await bot.send_group_msg(
 )
 ```
 
-发送单聊卡片（同一 CQ 码，**仅 Rust 重构版**生效，Go 版单聊不产出卡片）：
+发送单聊卡片（同一 CQ 码，Go 版与 Rust 重构版均生效）：
 
 ```python
 await bot.send_private_msg(

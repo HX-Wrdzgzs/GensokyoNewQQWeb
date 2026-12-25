@@ -107,6 +107,7 @@ export default defineConfig({
               { text: 'delete_group_msg', link: '/api/扩展api/扩展api-delete_group_msg' },
               { text: 'get_group_join_request_list', link: '/api/扩展api/扩展api-get_group_join_request_list' },
               { text: 'get_group_bot_state', link: '/api/扩展api/扩展api-get_group_bot_state' },
+              { text: 'get_group_announces', link: '/api/扩展api/扩展api-get_group_announces' },
               { text: '入群自动审批策略', link: '/api/扩展api/扩展api-join_approval_strategy' },
               { text: '素材管理', link: '/api/扩展api/扩展api-media_images' }
             ]
