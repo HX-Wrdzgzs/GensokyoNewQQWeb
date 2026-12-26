@@ -177,7 +177,7 @@ settings:
 
 - 访问器 `config.GetArchMode()`（`config/config.go:2870`）**逐请求读取**，热重载即时生效；不在重启字段清单中。
 - 取值大小写敏感，只接受 `legacy|shadow|new`；空值按默认处理，非法值 warn 一次后回退 `new`（`config/config.go:2881-2884`，警告文案含「已回退 new」）。
-- 六个接缝及其桥文件：出站 `handlers/outbound_bridge.go`、入站 `Processor/inbound_bridge.go`、action `callapi/dispatch_bridge.go`、state `handlers/state_bridge.go`、config `internal/infrastructure/config/bootstrap.go`、media `handlers/media_bridge.go`。任一接缝的新链未注入或失败时自动落回 legacy。
+- 六个衔接处（新旧链路对接的位置）及其桥文件：出站 `handlers/outbound_bridge.go`、入站 `Processor/inbound_bridge.go`、action `callapi/dispatch_bridge.go`、state `handlers/state_bridge.go`、config `internal/infrastructure/config/bootstrap.go`、media `handlers/media_bridge.go`。任一衔接处的新链未注入或失败时自动落回 legacy。
 - 这个开关**与 Rust 重构无关**：它是 Go 主链内部在 legacy 目录与分层实现之间的切换；Rust 版是另一个独立可执行程序，见 [Rust 重构概览](/rust/overview)。
 
 ## Lotus 多进程模式
@@ -261,7 +261,7 @@ settings:
 - **`.bak.<时间戳>` 不自动清理**：确认新位置数据可正常读写、机器人工作正常后，再手动删除工作目录里的备份副本。
 - **协议 URL 直接拒绝**：当前版本只支持文件系统路径与已挂载点，`smb://` 一类写法由未来版本支持。
 - **网络文件系统有锁风险**：启用即打印 WARN —— NFS / SMB / 各类挂载盘的 `flock`/`fcntl` 语义没有官方保证（`etcd-io/bbolt#257` 实测多进程锁互不可见），**同一个库文件被多个实例并发访问会损坏数据**。本功能按「单实例运行 + 用户自担风险」设计，请勿多开实例共用同一目录。
-- **本页只写配置语义**：以上裁决表为两版共用口径，具体落地进度以所用版本为准。
+- **本页只写配置语义**：以上裁决表为两版共用的标准，具体实现进度以所用版本为准。
 
 ### 网络存储（宝塔 / 面板）实操
 

@@ -12,7 +12,7 @@ import TryInPlayground from '../../components/cq/TryInPlayground.vue'
 
 `[CQ:record]` 用于发送和接收语音消息。Gensokyo 会将语音文件自动转码为 silk 格式后上传至 QQ CDN。
 
-`[CQ:voice]` 是 `[CQ:record]` 的**同义别名**：Go 侧与 `record` 走同一处理分支、内部键归一为 `*_record`（`handlers/cqparse/handlers_media.go:27` 注册 `voice`、`:46-50` 归一键）；Rust 重构版同样把两者并到语音通道（`crates/gensokyo-protocol/src/outbound.rs:583`）。诚实说明：重构版曾有一段时间 `[CQ:voice]` 落到兜底分支、不走语音通道，已于 **P57-②** 修复（见 `reports/refactor/17-go-rust-parity.md` 的 `voice` 别名行）。
+`[CQ:voice]` 是 `[CQ:record]` 的**同义别名**：Go 侧与 `record` 走同一处理分支、内部键统一转成 `*_record`（`handlers/cqparse/handlers_media.go:27` 注册 `voice`、`:46-50` 统一转成键名）；Rust 重构版同样把两者并到语音通道（`crates/gensokyo-protocol/src/outbound.rs:583`）。诚实说明：重构版曾有一段时间 `[CQ:voice]` 落到兜底分支、不走语音通道，已于 **P57-②** 修复（见 `reports/refactor/17-go-rust-parity.md` 的 `voice` 别名行）。
 
 > [!WARNING] legacy 模式的字符串入参下，`[CQ:voice]` 不会被消费
 > 只有**消息段**路径与 `cq_parse_mode: new`（cqparse）才把 `voice` 与 `record` 视为同义：

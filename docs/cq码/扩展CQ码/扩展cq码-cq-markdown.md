@@ -10,7 +10,7 @@ import TryInPlayground from '../../components/cq/TryInPlayground.vue'
 
 `[CQ:markdown]` 用于发送 Markdown 卡片消息（`msg_type=2`）。`data` 承载整段 JSON 载荷，常见字段是 `content` / `custom_template_id` / `keyboard`。
 
-> `keyboard` 字段的按钮权限在私聊（C2C）下会被自动归一为 `permission.type=2`，群聊则保留原值——详见 [CQ:keyboard](./扩展cq码-cq-keyboard.md) 的「C2C 私聊的权限归一化」，本页不重复展开。
+> `keyboard` 字段的按钮权限在私聊（C2C）下会被自动统一转成 `permission.type=2`，群聊则保留原值——详见 [CQ:keyboard](./扩展cq码-cq-keyboard.md) 的「C2C 私聊的权限统一处理」，本页不重复展开。
 
 ## 语法
 
@@ -51,7 +51,7 @@ cqparse 的 `data` 分支：
 
 ### 分侧差异
 
-`base64://` 与 `{…}` 两形态双端一致；段形态的**缺失 `data` / 裸 base64 / 非 JSON** 三处不同 —— **Go 版**：缺失 `data` 静默丢弃（`handlers/cqparse/handlers_content.go:52-55`）、裸 base64 解出合法 JSON 才发（`:67-69`）、其余丢弃不发（`:77`）；**Rust 重构版**：三种都按字面保留（`crates/gensokyo-protocol/src/outbound.rs:633-642`，契约 `markdown_payload` 只认 `base64://` 与 `{`，`:896-917`），属 P81 的收口方向。
+`base64://` 与 `{…}` 两形态双端一致；段形态的**缺失 `data` / 裸 base64 / 非 JSON** 三处不同 —— **Go 版**：缺失 `data` 静默丢弃（`handlers/cqparse/handlers_content.go:52-55`）、裸 base64 解出合法 JSON 才发（`:67-69`）、其余丢弃不发（`:77`）；**Rust 重构版**：三种都按字面保留（`crates/gensokyo-protocol/src/outbound.rs:633-642`，契约 `markdown_payload` 只认 `base64://` 与 `{`，`:896-917`），属 P81 的收敛修复方向。
 
 ## 入站上报
 

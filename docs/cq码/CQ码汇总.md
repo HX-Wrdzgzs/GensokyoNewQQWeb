@@ -15,7 +15,7 @@ OneBot V11 协议定义的标准消息类型。
 | `[CQ:text]` | `全场景` | 纯文本消息段，最基本的消息类型。 | [查看](./标准CQ码/标准cq码-cq-text.md) |
 | `[CQ:face]` | `全场景` | QQ 表情。⚠️ 暂不可用：Go 入站不产出该段、出站按文本透传。 | [查看](./标准CQ码/标准cq码-cq-face.md) |
 | `[CQ:image]` | `q群 (Group Chat)` / `C2C (私聊)` | 图片消息，支持 URL / base64 / 本地路径。 | [查看](./标准CQ码/标准cq码-cq-image.md) |
-| `[CQ:record]` | `q群 (Group Chat)` / `C2C (私聊)` | 语音消息，支持 URL / base64 / 本地路径，自动转码 silk。`[CQ:voice]` 是其同义别名（键归一为 `*_record`）。 | [查看](./标准CQ码/标准cq码-cq-record.md) |
+| `[CQ:record]` | `q群 (Group Chat)` / `C2C (私聊)` | 语音消息，支持 URL / base64 / 本地路径，自动转码 silk。`[CQ:voice]` 是其同义别名（键统一转成 `*_record`）。 | [查看](./标准CQ码/标准cq码-cq-record.md) |
 | `[CQ:video]` | `q群 (Group Chat)` / `C2C (私聊)` | 视频消息，支持 URL / 本地路径。 | [查看](./标准CQ码/标准cq码-cq-video.md) |
 | `[CQ:at]` | `q群 (Group Chat)` | @ 标签，用于提及群成员或机器人。 | [查看](./标准CQ码/标准cq码-cq-at.md) |
 | `[CQ:share]` | `-` | 分享链接（QQ Bot API 暂不支持发送）。 | [查看](./标准CQ码/标准cq码-cq-share.md) |
@@ -62,7 +62,7 @@ Gensokyo 为适配 QQ Bot API 特有能力而扩展的 CQ 码类型。
 
 ## CQ 码解析模式（cq_parse_mode）
 
-消息解析统一为 cqparse 架构（字符串 / 消息段数组 / TRSS map 三输入归一 Token 流），由配置 `cq_parse_mode` 控制：
+消息解析统一为 cqparse 架构（字符串 / 消息段数组 / TRSS map 三输入统一转成 Token 流），由配置 `cq_parse_mode` 控制：
 
 | 模式 | 行为 |
 |------|------|
@@ -76,7 +76,7 @@ Gensokyo 为适配 QQ Bot API 特有能力而扩展的 CQ 码类型。
 
 ## 参数空白容错与最大兼容（2026-11）
 
-全部 CQ 码类型在**所有解析路径**（Go legacy / Go cqparse / Go internal 新链）统一为最大兼容并集口径（详见 [Release016](/release/#release016)）：
+全部 CQ 码类型在**所有解析路径**（Go legacy / Go cqparse / Go internal 新链）统一为最大兼容并集标准（详见 [Release016](/release/#release016)）：
 
 - `[CQ:image , file = https://example.com/a.png]`、`[CQ:at, name=x, qq=123]`（参数间、`=` 两侧空白，任意键序）均可识别；值仅去首尾空白，**内部空格保留**（`[CQ:record,file = my voice.amr]` 的值为 `my voice.amr`）。
 - 段名与参数键**大小写不敏感**（`[CQ:Image,File=x]` 等价）；`[cq:` 前缀本身仍区分大小写，小写 `[cq:` 整码透传。
@@ -98,10 +98,10 @@ Gensokyo 为适配 QQ Bot API 特有能力而扩展的 CQ 码类型。
 | `[CQ:card]`（无任何参数） | 码被移除、无产物（与历史行为一致） |
 | 控制类裸码（`[CQ:active]` 等） | 不适用本表：控制码识别后从正文移除并写入 `foundItems` 控制字段 |
 
-锚点：Go cqparse 侧 `handlers/cqparse/handlers_media.go:56-59`（媒体族 `file`/`url` 皆空 → `Replacement: tok.Raw`）与 `:87-91`（`file` 码只看 `file`）；Rust 重构版在 `from_segments` 归一点用 `is_bare_media_segment` 把段原文放回正文（`crates/gensokyo-protocol/src/outbound.rs:560-564`、`:803-805`）。
+锚点：Go cqparse 侧 `handlers/cqparse/handlers_media.go:56-59`（媒体族 `file`/`url` 皆空 → `Replacement: tok.Raw`）与 `:87-91`（`file` 码只看 `file`）；Rust 重构版在 `from_segments` 的统一转成处用 `is_bare_media_segment` 把段原文放回正文（`crates/gensokyo-protocol/src/outbound.rs:560-564`、`:803-805`）。
 
 > [!NOTE]
-> 这是 **P59 / P59b** 的修复口径：修复前裸媒体码会被解析成 `Unknown("")`，进而带出一个内容为空的 `file_info` 发出去（`reports/refactor/17-go-rust-parity.md` 的媒体链一行与 `voice` 别名一行均记为已对齐）。若上游插件发来空参媒体段，现在的表现是「正文里原样留着这串 `[CQ:...]`」，需要插件自己补齐参数。
+> 这是 **P59 / P59b** 的修复标准：修复前裸媒体码会被解析成 `Unknown("")`，进而带出一个内容为空的 `file_info` 发出去（`reports/refactor/17-go-rust-parity.md` 的媒体链一行与 `voice` 别名一行均记为已对齐）。若上游插件发来空参媒体段，现在的表现是「正文里原样留着这串 `[CQ:...]`」，需要插件自己补齐参数。
 
 ---
 

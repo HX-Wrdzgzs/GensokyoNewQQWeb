@@ -8,7 +8,7 @@ import TryInPlayground from '../../components/cq/TryInPlayground.vue'
 
 ## 用途
 
-`[CQ:node]` 是 OneBot 里合并转发的**节点**形态。Gensokyo 两端都不解析它：出站按字面保留，入站也不产出 `node` 段。真正能落地的只有 action 层 —— **Go 版** `send_group_forward_msg`（`handlers/send_group_forward_msg.go:14` 注册，按 `forward_msg_limit` 逐条拆发）；**Rust 重构版** 同名的 `send_group_forward_msg` / `send_private_forward_msg` 也按 `forward_msg_limit` 逐条重发（`register.rs:229`、`interaction.rs:741-822`、`send.rs:620`，逐条间 500ms 节流）；`get_forward_msg` 只是查询、两仓 CQ 层都没有折叠转发端点（见 [CQ:forward](../标准CQ码/标准cq码-cq-forward.md)）。
+`[CQ:node]` 是 OneBot 里合并转发的**节点**形态。Gensokyo 两端都不解析它：出站按字面保留，入站也不产出 `node` 段。真正能实现的只有 action 层 —— **Go 版** `send_group_forward_msg`（`handlers/send_group_forward_msg.go:14` 注册，按 `forward_msg_limit` 逐条拆发）；**Rust 重构版** 同名的 `send_group_forward_msg` / `send_private_forward_msg` 也按 `forward_msg_limit` 逐条重发（`register.rs:229`、`interaction.rs:741-822`、`send.rs:620`，逐条间 500ms 节流）；`get_forward_msg` 只是查询、两仓 CQ 层都没有折叠转发端点（见 [CQ:forward](../标准CQ码/标准cq码-cq-forward.md)）。
 
 ## 语法
 

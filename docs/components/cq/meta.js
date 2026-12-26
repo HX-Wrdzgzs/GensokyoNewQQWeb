@@ -2,8 +2,8 @@
  * CQ 码预览元数据 —— Playground 与各码族预览组件的唯一文案来源。
  *
  * 语义出处：docs/cq码/**（标准 / 扩展码分页）与 docs/cq码/CQ码汇总.md:90-104（无参裸码行为）。
- * 字段口径（name / kind / known / bare）见 docs/.vitepress/cq/parser.js:107-160、:352-384；
- * 码名或处置口径变动时先改文档，再改这里，避免演示与文档分叉。
+ * 字段含义（name / kind / known / bare）见 docs/.vitepress/cq/parser.js:107-160、:352-384；
+ * 码名或处理方式变动时先改文档，再改这里，避免演示与文档分叉。
  *
  * 字段说明：
  *   label      中文名（卡片标题）
@@ -46,27 +46,27 @@ export const CQ_META = Object.freeze({
   image: {
     label: '图片',
     desc: '图片消息：url / file 支持 http(s) 链接、base64:// 与本地路径。',
-    bareNote: '无参裸码：file 与 url 均为空时整码原样保留为正文文本，不产出媒体项（后端口径）。'
+    bareNote: '无参裸码：file 与 url 均为空时整码原样保留为正文文本，不产出媒体项（后端的标准）。'
   },
   record: {
     label: '语音',
     desc: '语音消息：url / file 支持 http(s) 链接、base64:// 与本地路径，后端自动转码 silk。',
-    bareNote: '无参裸码：file 与 url 均为空时整码原样保留为正文文本，不产出媒体项（后端口径）。'
+    bareNote: '无参裸码：file 与 url 均为空时整码原样保留为正文文本，不产出媒体项（后端的标准）。'
   },
   voice: {
     label: '语音（record 别名）',
-    desc: 'record 的同义别名，参数键归一为 *_record 系列。',
-    bareNote: '无参裸码：file 与 url 均为空时整码原样保留为正文文本，不产出媒体项（后端口径）。'
+    desc: 'record 的同义别名，参数键统一转成 *_record 系列。',
+    bareNote: '无参裸码：file 与 url 均为空时整码原样保留为正文文本，不产出媒体项（后端的标准）。'
   },
   video: {
     label: '视频',
     desc: '视频消息：支持 http(s) 链接与本地路径。',
-    bareNote: '无参裸码：file 与 url 均为空时整码原样保留为正文文本，不产出媒体项（后端口径）。'
+    bareNote: '无参裸码：file 与 url 均为空时整码原样保留为正文文本，不产出媒体项（后端的标准）。'
   },
   file: {
     label: '文件',
     desc: '文件消息：以 file 参数为准；file 为空时即使带 url 也保留原文字面，不产出媒体项。',
-    bareNote: '无参裸码：file 为空时整码原样保留为正文文本，不产出媒体项（后端口径）。'
+    bareNote: '无参裸码：file 为空时整码原样保留为正文文本，不产出媒体项（后端的标准）。'
   },
   face: {
     label: 'QQ 表情',
@@ -84,7 +84,7 @@ export const CQ_META = Object.freeze({
     badge: 'CD',
     desc: '图文卡片（msg_type=8，群聊 / 单聊）：四字段为官方要求；Go 版不做本地预校验——pic / url 缺失时本地丢弃卡片、正文照常发送，title / desc 不合规由官方回 1400。',
     highlight: ['title', 'description', 'url', 'pic_url'],
-    bareNote: '无参裸码：码被移除且无产物（后端口径）。'
+    bareNote: '无参裸码：码被移除且无产物（后端的标准）。'
   },
   keyboard: {
     label: '内嵌键盘',
@@ -161,7 +161,7 @@ export const CQ_META = Object.freeze({
     badge: 'GI',
     desc: '群信息展开码：把群名 / 群简报 / 成员数展开进正文；需 cq_parse_mode: new，legacy / shadow 下按原文发出。',
     highlight: ['group_id', 'fields'],
-    bareNote: '裸码未指定群：预览按当前会话群理解；实际取数口径以运行版本为准。'
+    bareNote: '裸码未指定群：预览按当前会话群理解；实际取数方式以运行版本为准。'
   },
   avatar: {
     label: '头像',
@@ -194,8 +194,8 @@ export const MISSING_PARAM_NOTE = '该码缺少常用参数，后端可能按原
 
 /**
  * 码级必填参数组：外层每项是「任一键非空即可」的一组键，缺任一组即视为缺少常用参数。
- * 只收录文档写明必填口径的码：媒体族看 file|url，music 看 type + id，at 看 qq。
- * card 的四字段口径已写在其 desc 里，这里不重复列入，避免两处口径分叉。
+ * 只收录文档写明必填标准的码：媒体族看 file|url，music 看 type + id，at 看 qq。
+ * card 的四字段标准已写在其 desc 里，这里不重复列入，避免两处说法分叉。
  */
 export const CQ_REQUIRED = Object.freeze({
   at: [['qq']],

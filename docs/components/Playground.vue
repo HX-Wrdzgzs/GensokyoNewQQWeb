@@ -158,7 +158,7 @@ function applyExample(event) {
   if (new URLSearchParams(window.location.search).has('cq')) shareUrl.value = syncShareParam()
 }
 
-// 把当前输入写进 ?cq=（encodeURIComponent 口径），hash 与其它查询参数原样保留
+// 把当前输入写进 ?cq=（按 encodeURIComponent 编码），hash 与其它查询参数原样保留
 function syncShareParam() {
   const url = new URL(window.location.href)
   if (cqInput.value) url.searchParams.set('cq', cqInput.value)

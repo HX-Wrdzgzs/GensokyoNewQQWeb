@@ -41,11 +41,11 @@ import TryInPlayground from '../../components/cq/TryInPlayground.vue'
 |------|------|
 | **Go 版**·字符串（`legacy`） | 正则只匹配 `[CQ:record]`；`[CQ:voice]` 不被消费，按字面文本发出（`handlers/cqcode.go:30-32`、`:56`、`:60`） |
 | **Go 版**·段数组 | `case "voice", "record"` 走同一分支，产出语音项（`handlers/message_parser.go:909`、`:1318`） |
-| **Go 版**·cqparse（`new`） | 注册表含 `voice` 且与 `record` 同臂，内部键归一为 `*_record`（`handlers/cqparse/handlers_media.go:27-28`、`:34-35`、`:46-50`） |
+| **Go 版**·cqparse（`new`） | 注册表含 `voice` 且与 `record` 同臂，内部键统一转成 `*_record`（`handlers/cqparse/handlers_media.go:27-28`、`:34-35`、`:46-50`） |
 
 **Rust 重构版**：码表为 `CodeSpec{name:"voice", params:["file","url","asr"], inbound:false, outbound:true}`（`crates/gensokyo-protocol/src/cqcode.rs:890-896`）；`from_segments` 里与 `record` 同臂（`crates/gensokyo-protocol/src/outbound.rs:618-621`），`file` 为空时兜 `url`（`outbound.rs:862-869`）；`file` / `url` 皆空的裸码按字面放回正文（`outbound.rs:599-602`、`:892-894`）。
 
-> 💡 裸码行为与 [CQ:record](./标准cq码-cq-record.md) 同口径：媒体族 `file` / `url` 皆空时保留原文，而不是被静默移除。参见 [CQ 码汇总](../CQ码汇总.md) 的「无参裸码行为」。
+> 💡 裸码行为与 [CQ:record](./标准cq码-cq-record.md) 判定相同：媒体族 `file` / `url` 皆空时保留原文，而不是被静默移除。参见 [CQ 码汇总](../CQ码汇总.md) 的「无参裸码行为」。
 
 ## 使用示例
 

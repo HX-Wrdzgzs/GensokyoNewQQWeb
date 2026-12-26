@@ -3,7 +3,7 @@
 Rust 工作区的构建入口只有一个：`cargo xtask build`（`.cargo/config.toml` 里的别名，等价于 `cargo run -p xtask -- build`）。
 
 > [!IMPORTANT]
-> **`Refactor` 分支自 2026-11-18 起已无 `build.ps1`**：该分支的 Go 遗留源码树、`go.mod` / `go.sum` 与 Go 专用 CI 已一并移除，构建入口只有本节列的 `cargo xtask build`。`main` 分支（Go 生产主线）的 `build.ps1` 仍是完整的 Go 构建链，口径见[编译构建](/guide/build)。
+> **`Refactor` 分支自 2026-11-18 起已无 `build.ps1`**：该分支的 Go 遗留源码树、`go.mod` / `go.sum` 与 Go 专用 CI 已一并移除，构建入口只有本节列的 `cargo xtask build`。`main` 分支（Go 生产主线）的 `build.ps1` 仍是完整的 Go 构建链，说明见[编译构建](/guide/build)。
 
 ## 工具链
 
@@ -16,7 +16,7 @@ Rust 工作区的构建入口只有一个：`cargo xtask build`（`.cargo/config
 | UPX（可选） | 默认尝试压缩；PATH 中没有 `upx` 只提示并跳过，不算构建失败 |
 
 > [!WARNING]
-> Windows 开发机若没装 MSVC 工具链（缺 `link.exe`），默认的 msvc host 构建会直接失败在链接阶段。当前仓库开发机的可用口径是 **GNU host 工具链 + msys64 的 `dlltool`**（rustc 的 `raw-dylib` 路径需要它）：
+> Windows 开发机若没装 MSVC 工具链（缺 `link.exe`），默认的 msvc host 构建会直接失败在链接阶段。当前仓库开发机的可用方案是 **GNU host 工具链 + msys64 的 `dlltool`**（rustc 的 `raw-dylib` 路径需要它）：
 >
 > ```powershell
 > rustup override set 1.99.1-x86_64-pc-windows-gnu
@@ -95,7 +95,7 @@ cargo xtask build --linux-only             # 只 Linux
 ## `--no-webui` 的当前状态
 
 > [!WARNING]
-> Go 版用 `-tags=small` 真实裁剪 WebUI/OSS/gRPC/二维码。Rust 侧目前**没有任何 crate 定义 feature**，`gensokyo-runtime` 无条件依赖 `gensokyo-webui`，所以 `--no-webui` 当前翻译为 `--no-default-features`，在 `gensokyo-bin` 上是 **no-op**：产物名带 `-noWebui`，内容与完整版一致。等 `small`/`webui` 特性落地后只需改 xtask 中的一行。
+> Go 版用 `-tags=small` 真实裁剪 WebUI/OSS/gRPC/二维码。Rust 侧目前**没有任何 crate 定义 feature**，`gensokyo-runtime` 无条件依赖 `gensokyo-webui`，所以 `--no-webui` 当前翻译为 `--no-default-features`，在 `gensokyo-bin` 上是 **no-op**：产物名带 `-noWebui`，内容与完整版一致。等 `small`/`webui` 特性实现后只需改 xtask 中的一行。
 
 ## TLS 下限与发布配置
 
@@ -112,7 +112,7 @@ cargo xtask build --linux-only             # 只 Linux
 > - **Windows**：服务恢复策略设为「重新启动服务」，或用计划任务 / NSSM 等等价物守护；
 > - **容器**：`restartPolicy: always`，并注意队列丢空后的补发由下游重投。
 >
-> 口径细节：runtime 的 `catch_unwind` handler 隔离（`dispatcher.rs`）**只在 unwind 口径（dev / test）有效**，release 下这层隔离退化为进程退出；单测能覆盖的「panic 回 `1500`」在生产 release 二进制上表现为停机。要恢复请求级隔离，删掉 `Cargo.toml:144` 这一行即可（代价是省不掉展开表、产物变大）。lotus 远程模式下桥线程 panic 同样直接退出进程，降级与人工介入口径见下一节。
+> 细节说明：runtime 的 `catch_unwind` handler 隔离（`dispatcher.rs`）**只在 unwind 模式（dev / test）有效**，release 下这层隔离退化为进程退出；单测能覆盖的「panic 回 `1500`」在生产 release 二进制上表现为停机。要恢复请求级隔离，删掉 `Cargo.toml:144` 这一行即可（代价是省不掉展开表、产物变大）。lotus 远程模式下桥线程 panic 同样直接退出进程，降级与人工介入的说明见下一节。
 
 ### lotus 远程模式的一条补充
 
@@ -120,7 +120,7 @@ cargo xtask build --linux-only             # 只 Linux
 
 ## 并行编译建议
 
-xtask 从 `cargo metadata` 的 `target_directory` 推导产物位置，尊重 `CARGO_TARGET_DIR` 与 `.cargo/config.toml`。cargo 对同一 target 目录串行加包锁，若需要**同时**跑多套口径（例如 1.99.1 与 MSRV 1.90 对照、或多交叉目标并行），为每个构建指定独立的 `CARGO_TARGET_DIR` 可避免互相排队等锁：
+xtask 从 `cargo metadata` 的 `target_directory` 推导产物位置，尊重 `CARGO_TARGET_DIR` 与 `.cargo/config.toml`。cargo 对同一 target 目录串行加包锁，若需要**同时**跑多套构建配置（例如 1.99.1 与 MSRV 1.90 对照、或多交叉目标并行），为每个构建指定独立的 `CARGO_TARGET_DIR` 可避免互相排队等锁：
 
 ```powershell
 $env:CARGO_TARGET_DIR = "$env:TEMP\gensokyo-target-msrv"
@@ -131,7 +131,7 @@ cargo +1.90-x86_64-pc-windows-gnu build --workspace
 
 产物输出到 `<workspace>/release/`（`.gitignore` 忽略），文件名 `gensokyo-{os}-{arch}[-noWebui][.exe]` 与 Go 版逐字一致；日志会打印每个产物的实际路径与大小（MB），UPX 压缩在复制之后进行。只构建 bin 用 `cargo build --release --locked -p gensokyo-bin --bin gensokyo`，不用 `--workspace`。
 
-本机验证命令（GNU host 口径）：
+本机验证命令（GNU host 方案）：
 
 ```powershell
 cargo +1.99.1-x86_64-pc-windows-gnu test -p xtask
@@ -143,7 +143,7 @@ cargo +1.99.1-x86_64-pc-windows-gnu run -p xtask -- build --no-upx   # 宿主 re
 ## 继续阅读
 
 - [Rust 重构概览](/rust/overview)：动因、双树现状与里程碑。
-- [性能对比](/rust/perf)：构建口径对应的实测数字。
+- [性能对比](/rust/perf)：构建配置对应的实测数字。
 - [Rust 与 Go 的差异清单](/rust/actions)：action 覆盖、`/getid` 挂载与 `backup_port` 语义等两端差异。
 
-完整口径见主仓库 [docs/rust-build.md](https://github.com/Te-River/Gensokyo-NewQQ/blob/Refactor/docs/rust-build.md)（`Refactor` 分支）。
+完整说明见主仓库 [docs/rust-build.md](https://github.com/Te-River/Gensokyo-NewQQ/blob/Refactor/docs/rust-build.md)（`Refactor` 分支）。

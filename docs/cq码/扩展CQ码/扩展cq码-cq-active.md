@@ -41,7 +41,7 @@ import TryInPlayground from '../../components/cq/TryInPlayground.vue'
 - 解析后会在 `foundItems` 中产生 `active`、`active_type` 和 `active_sub_type` 三个控制字段（实现：`handlers/cqcode.go:145-172` 的 `ProcessCQActive`，带参分支写 `active_type` / `active_sub_type`，`:164` 与 `:170` 均写 `active`）。
 - **识别严格度两侧不同**：
   - **Go 版**只识别**精确小写**的 `[CQ:active]` —— legacy 侧是字面量正则（`handlers/cqcode.go:147`、`:168`）；cqparse 侧段名字符集限定为 `[a-z_]`，段名前后带空白会让整码退化为普通文本（`handlers/cqparse/tokenize.go:54`、`:73-74`）。所以 `[CQ:active ]`、`[CQ:ACTIVE]` 在 Go 侧不生效。
-  - **Rust 重构版**段名大小写不敏感并归一为小写，且容忍段名前后空白（`crates/gensokyo-protocol/src/cqcode.rs` 的 `parse_body`），上述宽松写法同样命中。
+  - **Rust 重构版**段名大小写不敏感并统一转成小写，且容忍段名前后空白（`crates/gensokyo-protocol/src/cqcode.rs` 的 `parse_body`），上述宽松写法同样命中。
 
 ## 发送行为
 

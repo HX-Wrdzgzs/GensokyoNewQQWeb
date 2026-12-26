@@ -8,7 +8,7 @@ Gensokyo-NewQQ 正在主仓库的 `Refactor` 分支上，用 Rust 逐步重写�
 ## 重构动机
 
 - **分层架构**：Rust workspace 强制依赖方向只能向下（`bin → runtime → actions → 能力 crate → config → core`，见根 `Cargo.toml` 注释），每个 crate 职责单一、边界显式。
-- **类型安全**：OneBot V11 事件模型、action 参数、CQ 码与出站规划（`OutboundPlan`）都以 Rust 类型建模，handler 通过注册表统一接入，编译期即可拦截大量口径错误。
+- **类型安全**：OneBot V11 事件模型、action 参数、CQ 码与出站规划（`OutboundPlan`）都以 Rust 类型建模，handler 通过注册表统一接入，编译期即可拦截大量约定错误。
 - **供应链安全**：CI 同时跑 `cargo deny` 与 `cargo audit`；TLS 依赖设版本下限并由 `cargo xtask check-tls-floors` 断言；`deny.toml` 禁用 `openssl`、`openssl-sys`；YAML 解析采用 `serde_norway 0.9.42`（`serde_yaml` 的维护分支），弃用存在 RUSTSEC-2025-0068（unsound/unmaintained）的 `serde_yml`。
 
 ## 双树现状
@@ -19,7 +19,7 @@ Gensokyo-NewQQ 正在主仓库的 `Refactor` 分支上，用 Rust 逐步重写�
 | Rust workspace | Rust | `crates/` + `xtask/` | `cargo xtask build`（`Refactor` 树自 2026-11-18 起已无 `build.ps1`，这是唯一入口） | 独立二进制 `gensokyo`，重写进行中 |
 
 > [!WARNING]
-> **`Refactor` 分支自 2026-11-18 起不再包含 `build.ps1`**：该分支的 Go 遗留源码树（`handlers/` / `Processor/` / `botgo/` / `go-silk/` 等）、`go.mod` / `go.sum` 与 Go 专用 CI 一并移除，Rust 构建只剩 `cargo xtask build`。`main` 分支的 `build.ps1` 仍是完整 Go 链：设 `GOPROXY` / `CGO_ENABLED=0`（`build.ps1:28-30`）、`-NoWebUI` 走 `-tags=small`（`:94`）——同名脚本只存在于 Go 主线，别把 Rust 侧的口径套到 Go 版构建文档上（见[编译构建](/guide/build)）。
+> **`Refactor` 分支自 2026-11-18 起不再包含 `build.ps1`**：该分支的 Go 遗留源码树（`handlers/` / `Processor/` / `botgo/` / `go-silk/` 等）、`go.mod` / `go.sum` 与 Go 专用 CI 一并移除，Rust 构建只剩 `cargo xtask build`。`main` 分支的 `build.ps1` 仍是完整 Go 链：设 `GOPROXY` / `CGO_ENABLED=0`（`build.ps1:28-30`）、`-NoWebUI` 走 `-tags=small`（`:94`）——同名脚本只存在于 Go 主线，别把 Rust 侧的说法套到 Go 版构建文档上（见[编译构建](/guide/build)）。
 
 > [!WARNING]
 > `arch_mode` 是 **Go 主链内部**在 legacy 目录与 `internal/` + `adapter/` 分层之间切换的开关，Rust 二进制不在其切换范围内。两者互不混用：Rust 版是独立的可执行程序；Go 源码现在只保留在 `main` 分支（`Refactor` 分支已移除，`main` 侧继续作为 parity 参照与回退路径）。
@@ -30,7 +30,7 @@ Rust 版**尚未发布**：`Refactor` 分支上没有 `Release016Rust` tag，Git
 
 ## Go 主链的 `arch_mode` 三模式
 
-以下口径取自主仓库 `AGENTS.md`「架构与数据流」章节：
+以下说明取自主仓库 `AGENTS.md`「架构与数据流」章节：
 
 | `arch_mode` | 语义 |
 |-------------|------|
@@ -38,9 +38,9 @@ Rust 版**尚未发布**：`Refactor` 分支上没有 `Release016Rust` tag，Git
 | `shadow` | 新旧链并行，差异仅日志上报，行为仍走 legacy |
 | `legacy` | 全走旧链，行为零变化，**一键回退** |
 
-逐请求读取配置、热重载即时生效；空值/非法值回退 `new`。新链六个接缝在 Rust/新链未注入或失败时自动落回 legacy：
+逐请求读取配置、热重载即时生效；空值/非法值回退 `new`。新链六个衔接处在 Rust/新链未注入或失败时自动落回 legacy：
 
-| 接缝 | 桥文件 |
+| 衔接处 | 桥文件 |
 |------|--------|
 | 出站 | `handlers/outbound_bridge.go` |
 | 入站 | `Processor/inbound_bridge.go` |
@@ -84,9 +84,9 @@ M4 验收仍在进行，链路补齐按波次继续推进（`docs/rust-m0.md:35-
 
 | 波次 | 日期 | 内容 |
 |------|------|------|
-| R4k | 2026-11-11 | P50 入站媒体段（`attachments` 图片/语音、`ark_data` / `message_type=3` 卡片、`msg_elements` 引用与嵌套正文；字符串路径追加 CQ 码，段数组路径产 `image`/`record`/`ark`/`reply`/`text` 段，顺序同 Go「正文段 → 图片段 → 事件段」）+ P51 两路评审收口（顶层与嵌套整数组 `null` 按空数组收，不再丢整条事件；入站 CQ 值转义补 `[` → `&#91;`） |
+| R4k | 2026-11-11 | P50 入站媒体段（`attachments` 图片/语音、`ark_data` / `message_type=3` 卡片、`msg_elements` 引用与嵌套正文；字符串路径追加 CQ 码，段数组路径产 `image`/`record`/`ark`/`reply`/`text` 段，顺序同 Go「正文段 → 图片段 → 事件段」）+ P51 两路评审收敛修复（顶层与嵌套整数组 `null` 按空数组收，不再丢整条事件；入站 CQ 值转义补 `[` → `&#91;`） |
 | R4l | 2026-11-13 | P55 lotus gRPC **客户端模式**：`RemoteBridge` 专职 OS 线程 + 独立 current_thread runtime（17 个同步门面）、`IdMapStore::with_remote` 17 方法远程分支与 `idmap_remote_mode` 模式判定、HTTP 回退桥（type 1~17 全表）、boot 装配与 `backup_port`；`/getid` 按实际状态隐藏 |
-| R4m | 2026-11-13 | P56 出站 URL 转换与二维码管线：`protocol/src/xurls.rs`（xurls v1.1.0 Relaxed 移植，Go 金样 corpus 逐 span 断言）→ `media/src/qr.rs`（容错级 = Go `qrcode.High`、无静区、Go PNG 尺寸语义，矩阵级金样一致）→ runtime 出站 URL 管线；另含 SSRF 防护补齐 |
+| R4m | 2026-11-13 | P56 出站 URL 转换与二维码管线：`protocol/src/xurls.rs`（xurls v1.1.0 Relaxed 移植，Go 标准答案 corpus 逐 span 断言）→ `media/src/qr.rs`（容错级 = Go `qrcode.High`、无静区、Go PNG 尺寸语义，矩阵级标准答案一致）→ runtime 出站 URL 管线；另含 SSRF 防护补齐 |
 | R4n | 2026-11-14 | P59 裸媒体码语义修复（触及外部 JSON 硬约束）：`[CQ:image]`/`[CQ:video]`/`[CQ:file]`/`[CQ:record]`/`[CQ:voice]` 不带 `file`/`url` 时原位保留字面，不再向上游发出 `"media":{"file_info":""}` |
 
 **当前测试基线**：合并树 `cargo test --workspace` **45 suites / 1478 passed / 1 ignored / 0 failed**（2026-11-18 全量门禁，HEAD `59510ca`，含 P83 三码真执行 / P86d-2 回执 / member_list 翻页 / db-location；见主仓库 `docs/rust-handover.md:34`）。历史数字（R4n 轮 43 suites / 1359、换机文档 `docs/rust-migrate.md:161` 的 1356、清理前记录的 1476）各对当时成立，计数随用例增删浮动——引用时以自己刚跑出的 `test result:` 行为准。
@@ -95,20 +95,20 @@ M4 验收仍在进行，链路补齐按波次继续推进（`docs/rust-m0.md:35-
 
 主仓库的全链路 parity 审计（`reports/refactor/17-go-rust-parity.md`）给出的结论是**已对齐，而非「仍在补齐」**：lotus gRPC idmap 服务端 + 客户端模式（`:36`）、idmap 解绑 / 重绑定 `UpdateVirtualValue*` / `ForceUnbindID`（`:42`）、unioncache / 短链 / `sys`（`:48`）、QR + 出站 URL 转换管线（`:50`）、SSRF 防护（`:51`）均记「已对齐」；action 全集为 **Go 53 个唯一注册名 → Rust 53/53 覆盖，缺失 0**（`:60`）。
 
-仍**登记在册的差异**（不是缺陷，是两端口径不同，逐项见 [Rust 与 Go 的差异清单](/rust/actions)）：
+仍**登记在册的差异**（不是缺陷，是两端标准不同，逐项见 [Rust 与 Go 的差异清单](/rust/actions)）：
 
 - Rust `KNOWN_ACTIONS` 比 Go 多 3 个素材管理扩展名 `upload_media_image` / `get_media_image_list` / `delete_media_image`——Go 侧从未注册 action，只有内部调用链（Medium，登记）。
 - Rust 另实现 25 个 Go 从未注册的 OneBot v11 标准 / go-cqhttp 扩展 action（`EXTENSION_ACTIONS`），其中 15 个因官方无端点回 `1500`、10 个是本地固定回执或本地回填。
-- 错误码口径：未注册的 action 回 **`1404`（未知 action）**；已注册但上游端点缺失的占位 action 回 **`1500`**；两者都不是静默丢弃或伪造成功。
+- 错误码标准：未注册的 action 回 **`1404`（未知 action）**；已注册但上游端点缺失的占位 action 回 **`1500`**；两者都不是静默丢弃或伪造成功。
 - `backup_port` 与 `/getid` 的两端语义差异、`get_friend_list` 写侧未移植（P64b）等，见差异清单页。
 
-[能力矩阵](/guide/matrix)中的「已映射 / 适配实现 / 项目扩展」口径描述的是 **Go 版本**，请勿直接套用到 Rust 二进制。
+[能力矩阵](/guide/matrix)中的「已映射 / 适配实现 / 项目扩展」这些分类描述的是 **Go 版本**，请勿直接套用到 Rust 二进制。
 
 ## 继续阅读
 
 - [构建与验证](/rust/build)：Rust 工具链、`cargo xtask` 命令与构建矩阵。
-- [性能对比](/rust/perf)：Rust 与 Go 同负载 10 轮压测的当前口径与历史口径。
-- [Rust 与 Go 的差异清单](/rust/actions)：逐 action / 端点的两端差异与占位口径。
+- [性能对比](/rust/perf)：Rust 与 Go 同负载 10 轮压测的当前标准与历史标准。
+- [Rust 与 Go 的差异清单](/rust/actions)：逐 action / 端点的两端差异与占位说明。
 - [项目概览](/guide/overview)：Go 版本的定位与数据流。
 
 原始素材位于主仓库 `Refactor` 分支：[docs/rust-m0.md](https://github.com/Te-River/Gensokyo-NewQQ/blob/Refactor/docs/rust-m0.md)、[docs/rust-build.md](https://github.com/Te-River/Gensokyo-NewQQ/blob/Refactor/docs/rust-build.md)、[reports/ 重构存档](https://github.com/Te-River/Gensokyo-NewQQ/tree/Refactor/reports)。

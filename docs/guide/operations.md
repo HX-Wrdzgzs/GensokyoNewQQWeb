@@ -91,7 +91,7 @@ scrape_configs:
 | 运行状态 | `/gskstatus` | 回显状态面板：`Version`、`Recv/Send`（累计收 / 发消息数）、`Slow/Error`（慢事件 / 错误数）、`Mem`（`Alloc` 换算 MB）+ goroutine 数、`Uptime` | **不做 `master_id` 门控**：消息匹配前缀即回状态（`Processor/Processor.go:630-631`） |
 | 群广播 | `/gskbroadcast <内容>` | 向 Bot 已知的群聊批量发送通知 | **需 `master_id` 门控**：不在 master 名单内时回「您没有权限执行广播指令，请在 config.yml 的 master_id 中配置当前用户。」（`Processor/Processor.go:635-637`） |
 
-补充口径：
+补充说明：
 
 - 前缀设为 `""`、`/disabled` 或 `/disabled...` 可停用对应指令（`template/config_template.go:221-222` 注释）。
 - 广播内容为空时会回用法提示（`Processor/Processor.go:640-643`）。

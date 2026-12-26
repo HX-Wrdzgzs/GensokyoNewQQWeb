@@ -2,12 +2,12 @@
 //
 // 夹具来源（期望值全部由后端仓实测行为推出，不是「看起来对就行」）：
 //   - 主仓 handlers/cq_parse_regression_test.go（O/N 系回归网，逐条给 :行号）
-//   - 主仓 handlers/cq_threepath_matrix_test.go（三路径对拍）
-//   - 主仓 handlers/cqparse/{tokenize.go,escape.go,token.go}（词法与四实体口径）
+//   - 主仓 handlers/cq_threepath_matrix_test.go（三路径交叉核对）
+//   - 主仓 handlers/cqparse/{tokenize.go,escape.go,token.go}（词法与四实体的标准）
 //   - Refactor handlers/cqparse/tokenize.go + handlers/cqcode.go（最大兼容并集统一契约 §1~§4）
 //   - Refactor crates/gensokyo-protocol/src/cqcode.rs（parse/parse_body/push_param/CODES）
-//   - 站点文档 docs/cq码/CQ码汇总.md:77-87（空白容错与最大兼容口径）
-//   - 主仓 internal/domain/message/parse_string_test.go（字符串→段结构金样）
+//   - 站点文档 docs/cq码/CQ码汇总.md:77-87（空白容错与最大兼容标准）
+//   - 主仓 internal/domain/message/parse_string_test.go（字符串→段结构标准答案样例）
 //
 // 运行：node scripts/cq-selfcheck.mjs   （npm run selfcheck）
 

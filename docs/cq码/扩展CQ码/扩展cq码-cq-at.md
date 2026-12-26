@@ -62,7 +62,7 @@ import TryInPlayground from '../../components/cq/TryInPlayground.vue'
 
 ## @全员（`qq=all`）
 
-QQ 官方 2026-12-11 新增群聊 @全部成员能力，Gensokyo 于 2026-12 接入渲染。口径区分：
+QQ 官方 2026-12-11 新增群聊 @全部成员能力，Gensokyo 于 2026-12 接入渲染。区分如下：
 
 - **标准 OneBot**：`[CQ:at,qq=all]` 不是 OneBot V11 定义的参数值，属 go-cqhttp 风格写法约定，本站按项目扩展能力说明。
 - **QQ 官方**：群聊 @全部成员由官方标签 `<qqbot-at-everyone />` 承载；发送者需为群管理员、每群每自然日仅 1 次——这些约束由平台强制，仓库不校验。
