@@ -15,39 +15,24 @@ Gensokyo-NewQQ 正在主仓库的 `Rust` 分支上，用 Rust 逐步重写这套
 
 | 树 | 语言 | 位置 | 构建入口 | 状态 |
 |----|------|------|----------|------|
-| Go 主链 | Go | legacy 目录 + `internal/` + `adapter/` | `go build` / `.\build.ps1`（`main` 分支上是完整 Go 构建链） | 生产主线，按 `arch_mode` 逐请求切换 |
+| Go 主链 | Go | legacy 目录 + `internal/` + `adapter/` | `go build` / `.\build.ps1`（`main` 分支上是完整 Go 构建链） | 生产主线，一律走 `internal/` + `adapter/` 新链 |
 | Rust workspace | Rust | `crates/` + `xtask/` | `cargo xtask build`（`Rust` 树的 `build.ps1` 只是它的薄包装） | 独立二进制 `gensokyo`，重写进行中 |
 
 > [!WARNING]
 > **`Rust` 分支自 2026-11-18 起（提交 `63cd9b0`）是纯 Rust 工程**：Go 遗留源码树（`handlers/` / `Processor/` / `botgo/` / `go-silk/` 等）、`go.mod` / `go.sum` 与 Go 专用 CI 一并移除；`build.ps1` 保留为 `cargo xtask build` 的**薄包装**（只翻译参数与选工具链，构建逻辑全在 xtask）。`main` 分支的 `build.ps1` 仍是完整 Go 链：设 `GOPROXY` / `CGO_ENABLED=0`（`build.ps1:28-30`）、`-NoWebUI` 走 `-tags=small`（`:94`）——两条链的脚本职责不同，别把 Rust 侧的说法套到 Go 版构建文档上（见[编译构建](/guide/build)）。
 
 > [!WARNING]
-> `arch_mode` 是 **Go 主链内部**在 legacy 目录与 `internal/` + `adapter/` 分层之间切换的开关，Rust 二进制不在其切换范围内。两者互不混用：Rust 版是独立的可执行程序；Go 源码现在只保留在 `main` 分支（`Rust` 分支已移除，`main` 侧继续作为 parity 参照与回退路径）。
+> Go 主链的 `arch_mode` 开关已删除，消息链路一律走 `internal/` + `adapter/` 分层新链，Rust 二进制从不在其范围内。两者互不混用：Rust 版是独立的可执行程序；Go 源码现在只保留在 `main` 分支（`Rust` 分支已移除，`main` 侧继续作为 parity 参照与回退路径）。
 
 ## 发布状态与命名
 
 **`Release 016 Rust` 已发布并封版**：tag `Release016Rust`（封版提交 `d8a4037`）与 `Release016-Rust` 均存在，GitHub 上对应 Pre-release「Releases 016 Rust」；版本线现为 **`Release 017 Rust` 进行中**（主仓 `release_log/CHANGELOG_v017.md` 已开台账）。发布命名规则见主仓库 `docs/rust-handover.md` §2 表「发布名」行，以免与 Go 主线的 `Release016` 混淆（Go 主线版本序列见 [Release 更新](/release/)）。对齐现状与登记差异见上文「与 Go 版的能力差异」与[差异清单](/rust/actions)，不要据此认为 Rust 版已可替代 Go 主线。
 
-## Go 主链的 `arch_mode` 三模式
+## Go 主链 `arch_mode` 已废弃
 
-以下说明取自主仓库 `AGENTS.md`「架构与数据流」章节：
+Go 主链的 `arch_mode` 配置项已删除：不再有 `new` / `shadow` / `legacy` 三模式切换，消息链路一律走 `internal/` + `adapter/` 分层新链，影子模式（双跑差异日志）随之移除；旧 `config.yml` 里仍写 `arch_mode` 行的会被静默忽略，不报错。旧链路实现代码与衔接处桥文件仍保留在仓库里，但已不可达，待专项清理。
 
-| `arch_mode` | 语义 |
-|-------------|------|
-| `new`（默认） | 走 `internal/` + `adapter/` 新链 |
-| `shadow` | 新旧链并行，差异仅日志上报，行为仍走 legacy |
-| `legacy` | 全走旧链，行为零变化，**一键回退** |
-
-逐请求读取配置、热重载即时生效；空值/非法值回退 `new`。新链六个衔接处在 Rust/新链未注入或失败时自动落回 legacy：
-
-| 衔接处 | 桥文件 |
-|------|--------|
-| 出站 | `handlers/outbound_bridge.go` |
-| 入站 | `Processor/inbound_bridge.go` |
-| action | `callapi/dispatch_bridge.go` |
-| state | `handlers/state_bridge.go` |
-| config | `internal/infrastructure/config/bootstrap.go` |
-| media | `handlers/media_bridge.go` |
+Rust 侧 `arch_mode` 仅为配置兼容显示字段，无行为切换。
 
 ## `crates/` 十库清单
 

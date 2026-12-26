@@ -165,20 +165,9 @@ settings:
 > - 不想让机器人动 URL：显式写 `transfer_url: false`（只关闭 URL 改写，图片 / 语音等媒体链不受影响）。
 > - `transfer_url` / `visible_ip` / `url_to_qrimage` / `qr_size` 都不在「不支持热重载」清单（`config/config.go:38-48`）中，改完下一个出站请求即生效。
 
-## 分层架构开关 `arch_mode`
+## 分层架构开关 `arch_mode`（已废弃）
 
-结构体字段 `ArchMode`（`structs/structs.go:150-151`，YAML 标签 `arch_mode`），配置模板默认 `new`（`template/config_template.go:183`）。它决定生产主链走新分层实现还是旧链路：
-
-| 取值 | 语义 |
-|---|---|
-| `new`（默认） | 走 `internal/` + `adapter/` 分层新链 |
-| `shadow` | 新旧链并行，差异仅日志上报，行为仍走 legacy |
-| `legacy` | 全走旧链，行为零变化，**一键回退** |
-
-- 访问器 `config.GetArchMode()`（`config/config.go:2870`）**逐请求读取**，热重载即时生效；不在重启字段清单中。
-- 取值大小写敏感，只接受 `legacy|shadow|new`；空值按默认处理，非法值 warn 一次后回退 `new`（`config/config.go:2881-2884`，警告文案含「已回退 new」）。
-- 六个衔接处（新旧链路对接的位置）及其桥文件：出站 `handlers/outbound_bridge.go`、入站 `Processor/inbound_bridge.go`、action `callapi/dispatch_bridge.go`、state `handlers/state_bridge.go`、config `internal/infrastructure/config/bootstrap.go`、media `handlers/media_bridge.go`。任一衔接处的新链未注入或失败时自动落回 legacy。
-- 这个开关**与 Rust 重构无关**：它是 Go 主链内部在 legacy 目录与分层实现之间的切换；Rust 版是另一个独立可执行程序，见 [Rust 重构概览](/rust/overview)。
+`arch_mode` 配置项已删除：消息链路一律走 `internal/` + `adapter/` 分层新链，不再区分 legacy / shadow / new，影子模式（双跑差异日志）随之移除。旧 `config.yml` 里仍写 `arch_mode` 行的会被静默忽略，不报错。
 
 ## Lotus 多进程模式
 
