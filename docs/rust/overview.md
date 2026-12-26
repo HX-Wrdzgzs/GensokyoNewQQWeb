@@ -34,6 +34,10 @@ Go 主链的 `arch_mode` 配置项已删除：不再有 `new` / `shadow` / `lega
 
 Rust 侧 `arch_mode` 仅为配置兼容显示字段，无行为切换。
 
+## 配置 v2 与 Rust 兼容窗口
+
+Go 主链的 `config.yml` 启动时自动原地升级到版本 2：18 个旧键改为全小写下划线名，原文件备份为 `config.yml.v1.bak`，机制与映射表见[配置指南](/guide/configuration)。Rust 重写分支暂不识别 v2 键名，同步批另走；在此之前 Rust 侧沿用 v1 配置，或接受改名键静默丢值。
+
 ## `crates/` 十库清单
 
 职责一句话取自各 crate `Cargo.toml` 的 `description`：

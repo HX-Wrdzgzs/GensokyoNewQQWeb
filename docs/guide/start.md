@@ -34,7 +34,7 @@ chmod +x ./gensokyo
 打开 `config.yml`，先确认以下核心字段：
 
 ```yaml
-version: 1
+version: 2
 settings:
   app_id: 123456789
   token: "your_app_token"

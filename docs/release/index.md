@@ -7,7 +7,7 @@
 
 | 版本 | 主题 |
 |------|------|
-| [Release017](#release017) | **在飞**——官方 2026-12 对接（P0 事件迁移 · 3 新群事件 · dto 补齐 · get_group_announces · suggest_prompt · @全体渲染 · 单聊卡片 · 撤回幂等） · arch_mode 删除（一律新链） · kick 的 add_blacklist 移除（Breaking） |
+| [Release017](#release017) | **在飞**——官方 2026-12 对接（P0 事件迁移 · 3 新群事件 · dto 补齐 · get_group_announces · suggest_prompt · @全体渲染 · 单聊卡片 · 撤回幂等） · arch_mode 删除（一律新链） · kick 的 add_blacklist 移除（Breaking） · 配置二版自动迁移（旧配置自动备份重建） |
 | [Release016](#release016) | **已封版**——分层架构接入主链 · 素材管理 / @全员 / 单聊卡片 · CQ 最大兼容 |
 | [Release015](#release015) | 富媒体上传重试 · 群成员管理与指令面板 |
 | [Release014](#release014) | `[CQ:wakeup]` C2C 互动召回 · 路径与去重修复 |
@@ -29,6 +29,7 @@
 - Breaking：`set_group_kick` 与 `[CQ:set_group,action=kick]` 的 `add_blacklist` 参数移除。
 - `40034105` 主动消息失败自动诊断；频控日志的过期说法修正。
 - `arch_mode` 删除：一律走 `internal/` + `adapter/` 新链，旧配置静默忽略（主仓 PR 在飞，条目追加中）。
+- 配置二版自动迁移：启动时自动备份旧配置为 `config.yml.v1.bak` 并重建二版配置（18 个旧键改下划线命名，映射表见配置指南）；失败即报错退出；网页控制台保存接口加校验门、保存不再重启实例。
 
 在飞版本，changelog 与内容仍会追加；待联调清单见 changelog 与各文档注记。
 

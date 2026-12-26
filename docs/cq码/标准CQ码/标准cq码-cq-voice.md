@@ -78,4 +78,4 @@ await bot.send_private_msg(
 - 默认 `cq_parse_mode: legacy` 下，字符串里的 `[CQ:voice]` 会原样发出 —— 需要别名等价请用消息段或切 `new`。
 - `file` 与 `url` 皆空时不产出空语音，整码按原文保留；上表与 [CQ 码汇总](../CQ码汇总.md) 的「无参裸码行为」一致。
 - 重构版曾有一段时间 `[CQ:voice]` 落入兜底分支、从未走语音通道，**P57-②** 起修复（`reports/refactor/17-go-rust-parity.md:73`）。
-- silk 转码、SSRF 防护与 `record_sampleRate` / `record_bitRate` 等配置项详见 [CQ:record](./标准cq码-cq-record.md)。
+- silk 转码、SSRF 防护与 `record_sample_rate` / `record_bit_rate` 等配置项详见 [CQ:record](./标准cq码-cq-record.md)。
