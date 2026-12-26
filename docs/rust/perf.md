@@ -10,7 +10,7 @@
 
 ## 同负载端到端对比（当前标准，2026-11-10）
 
-环境：AMD Ryzen 5 5600U（6C/12T）、Windows 11；Go 1.26.10（`main` 仓 `0c151b6`，`go build` 产物 44.82 MiB）、Rust `Refactor` 仓 `2805da2`（release：`lto=fat` + `panic=abort` + mimalloc，产物 10.31 MiB）。
+环境：AMD Ryzen 5 5600U（6C/12T）、Windows 11；Go 1.26.10（`main` 仓 `0c151b6`，`go build` 产物 44.82 MiB）、Rust 分支 `2805da2`（release：`lto=fat` + `panic=abort` + mimalloc，产物 10.31 MiB）。
 
 | 指标 | Go（main@`0c151b6`） | Rust（@`2805da2`） | 对比 |
 |------|---------------------|--------------------|------|
@@ -79,9 +79,9 @@
 
 ## 数据出处
 
-- 本页全部数字转写自主仓库 [docs/rust-perf.md](https://github.com/Te-River/Gensokyo-NewQQ/blob/Refactor/docs/rust-perf.md)（§4.2 历史标准、§4.4 当前标准、原始区间、方法学表格与优化清单）。
-- 构建配置与 `panic=abort` 的运维影响见 [docs/rust-build.md](https://github.com/Te-River/Gensokyo-NewQQ/blob/Refactor/docs/rust-build.md)，站内说明见 [构建与验证](/rust/build)。
-- 重构过程与审计存档：[reports/](https://github.com/Te-River/Gensokyo-NewQQ/tree/Refactor/reports)（`refactor` 与 `refactor-validation` 两组）。
+- 本页全部数字转写自主仓库 [docs/rust-perf.md](https://github.com/Te-River/Gensokyo-NewQQ/blob/Rust/docs/rust-perf.md)（§4.2 历史标准、§4.4 当前标准、原始区间、方法学表格与优化清单）。
+- 构建配置与 `panic=abort` 的运维影响见 [docs/rust-build.md](https://github.com/Te-River/Gensokyo-NewQQ/blob/Rust/docs/rust-build.md)，站内说明见 [构建与验证](/rust/build)。
+- 重构过程与审计存档：[reports/](https://github.com/Te-River/Gensokyo-NewQQ/tree/Rust/reports)（`refactor` 与 `refactor-validation` 两组）。
 
 ## 继续阅读
 

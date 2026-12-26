@@ -4,11 +4,10 @@
 
 首次访问 WebUI 时，会显示登录页面。输入用户名和密码进行身份验证。
 
-**默认凭据**:
-- 用户名: `admin`
-- 密码: `admin`
+**默认凭据**：配置模板生成的是**空凭据**——`server_user_name` / `server_user_password` 均为空串（`template/config_template.go:116-117`），不存在开箱即用的默认用户名密码：
 
-> 请在生产环境中及时修改默认密码。
+- 空凭据下登录请求会被必填校验拒绝（`webui/api.go:313-314` 的 `binding:"required"`）；
+- 登录比对严格匹配配置值（`webui/api.go:343-348` 的 `checkCredentials`），因此**必须先在 `config.yml` 设置自己的 `server_user_name` / `server_user_password`，再登录**。
 
 ## 账户管理
 

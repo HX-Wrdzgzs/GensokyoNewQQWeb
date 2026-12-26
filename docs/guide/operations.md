@@ -4,7 +4,7 @@ Gensokyo-NewQQ 内置了多项运维功能，方便在生产环境中监控和�
 
 ## 鉴权前提：健康端点并非「无需鉴权」
 
-`/healthz`、`/readyz`、`/metrics`、`/updateport`、`/delpic`、`/uploadpic*` 等端点都挂在同一个 `server.UploadAuthMiddleware()` 下（`main.go:516`、`:518-524`）：
+`/healthz`、`/readyz`、`/metrics`、`/updateport`、`/delpic`、`/uploadpic*` 等端点都挂在同一个 `server.UploadAuthMiddleware()` 下（`main.go:522`，路由 `:524-531`）：
 
 - 中间件校验的是配置项 `http_access_token`（`server/uploadpic.go:37-51`）：请求头 `Authorization: Bearer <token>` 或查询参数 `?access_token=<token>` 任选其一，两者都不匹配时回 **`403 {"error":"鉴权失败"}`**。
 - **`http_access_token` 为空时中间件直接放行**——这就是「健康端点无需鉴权」这一说法的由来，但它只在没配 token 的部署里成立。
@@ -43,13 +43,13 @@ livenessProbe:
 
 ### `/readyz`
 
-就绪探针，返回内容与 `/healthz` 一致（同用 `HealthzHandler`，`main.go:520-521`），可用于 Kubernetes 的 `readinessProbe`。
+就绪探针，返回内容与 `/healthz` 一致（同用 `HealthzHandler`，`main.go:526-527`），可用于 Kubernetes 的 `readinessProbe`。
 
 ## Prometheus 监控指标
 
 Gensokyo-NewQQ 提供了原生的 Prometheus 指标端点，无需额外安装 exporter。
 
-访问 `http://你的地址:端口/metrics` 查看指标；配了 `http_access_token` 时同样需要带 token（`main.go:522`）。
+访问 `http://你的地址:端口/metrics` 查看指标；配了 `http_access_token` 时同样需要带 token（`main.go:528`）。
 
 ### 暴露的指标
 
@@ -84,15 +84,15 @@ scrape_configs:
 
 ## 管理员快捷指令
 
-指令前缀来自配置（`settings.status_prefix` / `settings.broadcast_prefix`），**模板默认值是 `/gskstatus` 与 `/gskbroadcast`**（`template/config_template.go:221-222`），不是早期文档写的 `-status` / `-broadcast`。
+指令前缀来自配置（`settings.status_prefix` / `settings.broadcast_prefix`），**模板默认值是 `/gskstatus` 与 `/gskbroadcast`**（`template/config_template.go:229-230`），不是早期文档写的 `-status` / `-broadcast`。
 
 | 指令 | 模板默认前缀 | 作用 | 权限 |
 |---|---|---|---|
-| 运行状态 | `/gskstatus` | 回显状态面板：`Version`、`Recv/Send`（累计收 / 发消息数）、`Slow/Error`（慢事件 / 错误数）、`Mem`（`Alloc` 换算 MB）+ goroutine 数、`Uptime` | **不做 `master_id` 门控**：消息匹配前缀即回状态（`Processor/Processor.go:630-631`） |
-| 群广播 | `/gskbroadcast <内容>` | 向 Bot 已知的群聊批量发送通知 | **需 `master_id` 门控**：不在 master 名单内时回「您没有权限执行广播指令，请在 config.yml 的 master_id 中配置当前用户。」（`Processor/Processor.go:635-637`） |
+| 运行状态 | `/gskstatus` | 回显状态面板：`Version`、`Recv/Send`（累计收 / 发消息数）、`Slow/Error`（慢事件 / 错误数）、`Mem`（`Alloc` 换算 MB）+ goroutine 数、`Uptime` | **不做 `master_id` 门控**：消息匹配前缀即回状态（`Processor/Processor.go:632-633`） |
+| 群广播 | `/gskbroadcast <内容>` | 向 Bot 已知的群聊批量发送通知 | **需 `master_id` 门控**：不在 master 名单内时回「您没有权限执行广播指令，请在 config.yml 的 master_id 中配置当前用户。」（`Processor/Processor.go:637-639`） |
 
 补充说明：
 
-- 前缀设为 `""`、`/disabled` 或 `/disabled...` 可停用对应指令（`template/config_template.go:221-222` 注释）。
-- 广播内容为空时会回用法提示（`Processor/Processor.go:640-643`）。
-- 状态面板内容由 `buildStatusText()` 组装（`Processor/Processor.go:687`）。由于 `/gskstatus` 不受 master 门控，公网机器人如不希望任意用户查看运行状态，应把 `status_prefix` 置空禁用。
+- 前缀设为 `""`、`/disabled` 或 `/disabled...` 可停用对应指令（`template/config_template.go:229-230` 注释）。
+- 广播内容为空时会回用法提示（`Processor/Processor.go:644-645`）。
+- 状态面板内容由 `buildStatusText()` 组装（`Processor/Processor.go:689`）。由于 `/gskstatus` 不受 master 门控，公网机器人如不希望任意用户查看运行状态，应把 `status_prefix` 置空禁用。

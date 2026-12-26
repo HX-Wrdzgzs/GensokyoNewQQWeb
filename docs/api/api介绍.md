@@ -1,12 +1,11 @@
 # Gensokyo API 介绍
 
-> **「适用版本」列说明**：Gensokyo 存在两份实现——**Go 生产版**（主仓 `Gensokyo-NewQQ`，本表默认的行为标准）与 **Rust 重构版**（`Gensokyo-NewQQ-Refactor`，`crates/gensokyo-actions`），action 注册表与上游调用链并不完全相同，一个 action 在一侧可用不代表另一侧同样可用，因此本表族增加「适用版本」列：
+> **「适用版本」列说明**：Gensokyo 存在两份实现——**Go 生产版**（主仓 `Gensokyo-NewQQ` 的 `main` 分支，本表默认的行为标准）与 **Rust 重构版**（主仓 `Gensokyo-NewQQ` 的 `Rust` 分支，`crates/gensokyo-actions`），action 注册表与上游调用链并不完全相同，一个 action 在一侧可用不代表另一侧同样可用，因此本表族增加「适用版本」列：
 >
-> - `两侧`：两仓均已注册该 action（行为细节差异见「行为」列与专属文档页）；
-> - `仅 Rust 重构版` / `仅 Go`：另一仓**未注册**，调用会得到未知 action 回执；
-> - `Rust 实现中`：Rust 侧已注册但读侧/上游尚未接线，当前返回错误回执。
+> - `两侧`：Go 与 Rust 两侧均已注册该 action（行为细节差异见「行为」列与专属文档页）；
+> - `仅 Rust 重构版` / `仅 Go`：另一侧**未注册**，调用会得到未知 action 回执。
 >
-> 注册依据：Go 侧 `handlers/*.go` 的 `callapi.RegisterHandler`；Rust 侧 `crates/gensokyo-actions/src/register.rs:70-318`（75 个注册名）+ `crates/gensokyo-runtime/src/builtin.rs:153-155` + 别名表 `crates/gensokyo-protocol/src/registry.rs:210-217`。HTTP 端点（上传、`/getid`、指标、短链）见 [HTTP 端点](./http端点.md)。
+> 注册依据：Go 侧 `handlers/*.go` 的 `callapi.RegisterHandler`；Rust 侧 `crates/gensokyo-actions/src/register.rs:70-322`（76 个注册名，见 `:73` 的 `[..; 76]` 与 `:66` 自述）+ `crates/gensokyo-runtime/src/builtin.rs:153-155` + 别名表 `crates/gensokyo-protocol/src/registry.rs:211-218`。HTTP 端点（上传、`/getid`、指标、短链）见 [HTTP 端点](./http端点.md)。
 
 ## 标准 OneBot V11 API
 
@@ -23,7 +22,7 @@
 | `send_private_msg_async` | send_private_msg_async.go | `私聊 (C2C)` | 注册到 `HandleSendPrivateMsg`，处理逻辑同 `send_private_msg`。 | 两侧 |
 | `delete_msg` | delete_msg.go | `私聊 (C2C)` / `q群 (Group Chat)` | 按消息所属场景调用对应撤回接口。 | 两侧 |
 | `get_login_info` | get_login_info.go | `-` | 获取当前机器人登录信息。 | 两侧 |
-| `get_friend_list` | get_friend_list.go | `私聊 (C2C)` | **Go 已注册可用**：本地 idmap 枚举全部 C2C 私聊用户的虚拟 ID，恒回 `retcode=0`（`handlers/get_friend_list.go:14,29-47`）。**Rust 重构版实现中**：handler 已注册，但上游链路未实现，当前回 `1500`，读侧正对齐 Go 的 idmap 枚举方式（`crates/gensokyo-actions/src/users.rs:7,93-96`、`crates/gensokyo-storage/src/idmap/mod.rs:795-803`）。 | Go 可用 / Rust 实现中 |
+| `get_friend_list` | get_friend_list.go | `私聊 (C2C)` | **Go 已注册可用**：本地 idmap 枚举全部 C2C 私聊用户的虚拟 ID，恒回 `retcode=0`（`handlers/get_friend_list.go:14,29-47`）。**Rust 重构版已实现**：读侧直读本地 `user_info` 表（`crates/gensokyo-actions/src/users.rs:7,13-19`），写侧随入站 C2C 接线（`crates/gensokyo-runtime/src/inbound.rs:826-849`），恒回 `retcode=0`。 | 两侧 |
 | `get_group_list` | get_group_list.go | `q群 (Group Chat)` | 获取群列表：逐群拉取真实群名/简介/成员数（`get_g_list_delay` 毫秒节流），`group_create_time` 诚实置 0。 | 两侧 |
 | `get_group_info` | get_group_info.go | `q群 (Group Chat)` | 调用 QQ 官方 v2 群信息接口返回真实群名/简介/成员数。 | 两侧 |
 | `get_group_member_info` | get_group_member_info.go | `q群 (Group Chat)` | 获取成员信息：真实调用 QQ v2 接口，失败时回退中性值。 | 两侧 |
@@ -54,7 +53,7 @@
 |--------|------|------|------|----------|
 | [`get_avatar`](./扩展api/扩展api-get_avatar.md) | get_avatar.go | `-` | 按虚拟用户 ID 反查 OpenID 并返回头像直链。 | 两侧 |
 | [`get_robot_share_link`](./扩展api/扩展api-get_robot_share_link.md) | get_robot_share_link.go | `-` | 获取机器人资料页分享链接。 | 两侧 |
-| [`upload_media_image`](./扩展api/扩展api-media_images.md) | `media_image.rs`(Rust) / `media_asset.go`(Go 内部链) | `-` | 上传素材图片（prepare → 预签名 PUT → complete），返回 `image_id` 与 `qqbot-media://` 引用。**Go 版未注册为 action**：素材上传链在 Go 中只被 Markdown/keyboard 图片消费点内部调用，`handlers/media_asset.go:18-19` 明确「将来若要暴露再复用」；Rust 重构版已注册（`crates/gensokyo-actions/src/register.rs:315`）。 | **仅 Rust 重构版** |
+| [`upload_media_image`](./扩展api/扩展api-media_images.md) | `media_image.rs`(Rust) / `media_asset.go`(Go 内部链) | `-` | 上传素材图片（prepare → 预签名 PUT → complete），返回 `image_id` 与 `qqbot-media://` 引用。**Go 版未注册为 action**：素材上传链在 Go 中只被 Markdown/keyboard 图片消费点内部调用，`handlers/media_asset.go:18-19` 明确「将来若要暴露再复用」；Rust 重构版已注册（`crates/gensokyo-actions/src/register.rs:319`）。 | **仅 Rust 重构版** |
 | [`get_media_image_list`](./扩展api/扩展api-media_images.md) | 同上 | `-` | 素材图片列表，`cursor` 分页（取上一页 `next_cursor`）。注册与未注册的标准同 `upload_media_image`（Rust `register.rs:166`）。 | **仅 Rust 重构版** |
 | [`delete_media_image`](./扩展api/扩展api-media_images.md) | 同上 | `-` | 删除素材图片并释放配额；已发送消息不受影响。注册与未注册的标准同上（Rust `register.rs:94`）。 | **仅 Rust 重构版** |
 | [`put_interaction`](./扩展api/扩展api-put_interaction.md) | put_interaction.go | `q群 (Group Chat)` | 回复按钮交互结果。 | 两侧 |
@@ -67,7 +66,7 @@
 | [`delete_group_msg`](./扩展api/扩展api-delete_group_msg.md) | delete_group_msg.go | `q群 (Group Chat)` | 撤回群内指定用户或 Bot 自身的消息；支持自动查找最后一条消息。 | 两侧 |
 | [`get_group_join_request_list`](./扩展api/扩展api-get_group_join_request_list.md) | get_group_join_request_list.go | `q群 (Group Chat)` | 拉取入群申请列表，`cursor`/`limit` 分页（旧 `next_index` 兼容回退）；返回的 `group_id`/`user_id`/`flag` 可直接回传 `set_group_add_request` 审批。 | 两侧 |
 | [`get_group_bot_state`](./扩展api/扩展api-get_group_bot_state.md) | get_group_bot_state.go | `q群 (Group Chat)` | 获取机器人在群内状态（入群时间/可推送/角色）。 | 两侧 |
-| [`get_group_announces`](./扩展api/扩展api-get_group_announces.md) | get_group_announces.go | `q群 (Group Chat)` | 获取群公告列表（`cursor`/`limit` 分页，limit 默认 10 上限 50）；返回 `announces[]` 与 `next_cursor`，空列表统一转成 `[]`；错误码 11253 仅白名单。Go v017 新增（PR #77）；**Rust 重构版未注册**（`crates/gensokyo-actions/src/register.rs` 经 Rust/Refactor 分支核验，调用回未知 action 回执）。 | **仅 Go** |
+| [`get_group_announces`](./扩展api/扩展api-get_group_announces.md) | get_group_announces.go | `q群 (Group Chat)` | 获取群公告列表（`cursor`/`limit` 分页，limit 默认 10 上限 50）；返回 `announces[]` 与 `next_cursor`，空列表统一转成 `[]`；错误码 11253 仅白名单。Go v017 新增（PR #77）；**Rust 重构版未注册**（经主仓 `Rust` 分支的 `crates/gensokyo-actions/src/register.rs` 核验无此注册，调用回未知 action 回执；登记在案的已知差异，待补）。 | **仅 Go** |
 | [`join_approval_strategy_create`](./扩展api/扩展api-join_approval_strategy.md) | join_approval_strategy.go | `-` | 创建入群自动审批策略（`group_openids`/`group_ids` 二选一）。 | 两侧 |
 | [`join_approval_strategy_list`](./扩展api/扩展api-join_approval_strategy.md) | join_approval_strategy.go | `-` | 查询策略列表（`cursor`/`limit` 分页）。 | 两侧 |
 | [`join_approval_strategy_update`](./扩展api/扩展api-join_approval_strategy.md) | join_approval_strategy.go | `-` | 修改策略（`strategy_id` + `is_enable`/`expire_at`/`remark`/`op`+关联群）。 | 两侧 |

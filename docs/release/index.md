@@ -3,7 +3,7 @@
 本页按版本倒序汇总 Gensokyo-NewQQ 的发布内容。摘要提炼自主仓库的 `release_log/CHANGELOG_vNNN.md`，完整变更、文件清单与提交记录以上游 changelog 为准。
 
 > [!NOTE]
-> **Rust 重构版尚未发布**：它在主仓库 `Refactor` 分支上推进，发布名为 `Release 016 Rust`，目前既无 `Release016Rust` tag 也无对应 GitHub Release，因此不与下表的 Go 主线版本序列混排。构建入口与源码见 [Rust 重构概览](/rust/overview)。
+> **Rust 重构版走独立版本线**：它在主仓库 `Rust` 分支上推进，`Release 016 Rust` 已发布并封版（tag `Release016Rust` / `Release016-Rust`，GitHub Pre-release「Releases 016 Rust」），版本线现为 `Release 017 Rust` 进行中，因此不与下表的 Go 主线版本序列混排。构建入口与源码见 [Rust 重构概览](/rust/overview)。
 
 | 版本 | 主题 |
 |------|------|

@@ -2,7 +2,7 @@
 
 本文列出 Gensokyo 除 OneBot 动作（WS / HTTP API 的 `action` 请求）之外，直接暴露在 HTTP 监听上的**路由端点**：图片/语音上传、idmap 查询（`/getid`）、健康检查与指标、短链服务等。
 
-> **锚点写法**：`文件:行号`。Go 生产版锚点相对主仓 `Gensokyo-NewQQ`（如 `main.go`、`server/getIDHandler.go`）；Rust 重构版锚点相对重构仓 `Gensokyo-NewQQ-Refactor`（如 `crates/gensokyo-runtime/src/upload_http.rs`）。
+> **锚点写法**：`文件:行号`。Go 生产版锚点相对主仓 `Gensokyo-NewQQ` 的 `main` 分支（如 `main.go`、`server/getIDHandler.go`）；Rust 重构版锚点相对主仓 `Gensokyo-NewQQ` 的 `Rust` 分支（如 `crates/gensokyo-runtime/src/upload_http.rs`）。
 >
 > **「适用版本」列**：`两侧` = Go 与 Rust 重构版均注册该端点；`Go` / `Rust` = 仅该侧提供；行为或判定标准有差异时在说明中标注。
 
@@ -12,29 +12,29 @@ Gensokyo 有两个独立 HTTP 监听：
 
 | 监听 | 端口来源 | 承载内容 | 锚点 |
 |------|----------|----------|------|
-| 主 listener | `port`（`lotus=true` 时改用 `backup_port`） | 上传 / `/getid` / 健康检查 / 短链 / WebUI / 正向 WS / 反向 webhook | Go `main.go:489-494`；Rust `crates/gensokyo-runtime/src/boot.rs:1264-1273` |
-| 正向 HTTP API listener | `http_address`（为空不启动） | OneBot action 专用路由 + `/metrics` | Go `main.go:547-552`、`template/config_template.go:234`；Rust `crates/gensokyo-runtime/src/http_api.rs:1` |
+| 主 listener | `port`（`lotus=true` 时改用 `backup_port`） | 上传 / `/getid` / 健康检查 / 短链 / WebUI / 正向 WS / 反向 webhook | Go `main.go:495-500`；Rust `crates/gensokyo-runtime/src/boot.rs:1264-1273` |
+| 正向 HTTP API listener | `http_address`（为空不启动） | OneBot action 专用路由 + `/metrics` | Go `main.go:553-558`、`template/config_template.go:242`；Rust `crates/gensokyo-runtime/src/http_api.rs:1` |
 
 ## 主 listener 路由总表
 
 | 路径 | 方法 | 用途 | 鉴权 | 适用版本 |
 |------|------|------|------|----------|
-| `/getid` | GET | idmap 查询与管理（type 1–19，见下文全表） | `lotus_password` HMAC 签名；无密码时仅本地 | 两侧（Go `main.go:508`、`server/getIDHandler.go:104`；Rust `upload_http.rs:94,377`） |
-| `/uploadpic` | POST | base64 图片上传，返回外链 URL | `http_access_token`（下文） | 两侧（Go `main.go:523`；Rust `upload_http.rs:90`） |
-| `/uploadpicv2` | POST | v2 图片上传（走媒体上传接口） | `http_access_token` | 两侧（Go `main.go:524`；Rust `upload_http.rs:91`） |
-| `/uploadrecord` | POST | base64 silk 语音上传，返回外链 URL | `http_access_token` | 两侧（Go `main.go:525`；Rust `upload_http.rs:92`） |
-| `/updateport` | GET | Lotus 场景 IP/端口更新通知 | `http_access_token` | 仅 Go（`main.go:518`） |
-| `/delpic` | POST | 删除已上传图片 | `http_access_token` | 仅 Go（`main.go:519`） |
-| `/healthz`、`/readyz` | GET | 探活 | `http_access_token` | 仅 Go（`main.go:520-521`） |
+| `/getid` | GET | idmap 查询与管理（type 1–19，见下文全表） | `lotus_password` HMAC 签名；无密码时仅本地 | 两侧（Go `main.go:513-515`（`if !initLotusGrpc` 内条件注册）、`server/getIDHandler.go:104`；Rust `upload_http.rs:94,377`） |
+| `/uploadpic` | POST | base64 图片上传，返回外链 URL | `http_access_token`（下文） | 两侧（Go `main.go:529`；Rust `upload_http.rs:90`） |
+| `/uploadpicv2` | POST | v2 图片上传（走媒体上传接口） | `http_access_token` | 两侧（Go `main.go:530`；Rust `upload_http.rs:91`） |
+| `/uploadrecord` | POST | base64 silk 语音上传，返回外链 URL | `http_access_token` | 两侧（Go `main.go:531`；Rust `upload_http.rs:92`） |
+| `/updateport` | GET | Lotus 场景 IP/端口更新通知 | `http_access_token` | 仅 Go（`main.go:524`） |
+| `/delpic` | POST | 删除已上传图片 | `http_access_token` | 仅 Go（`main.go:525`） |
+| `/healthz`、`/readyz` | GET | 探活 | `http_access_token` | 仅 Go（`main.go:526-527`） |
 | `/health` | GET | 探活（`text/plain`，**不鉴权**） | 无 | 仅 Rust（`http_api.rs:60-70`） |
-| `/metrics` | GET | Prometheus 指标 | `http_access_token` | 仅 Go 主 listener（`main.go:522`）；Rust 只在 HTTP API 端口提供（`http_api.rs:72-82`，主 listener 缺 uploadAuth 等价中间件，暂不挂） |
-| `/url` | POST | 创建短链（表单 `url` / `token`） | 按 `lotus_password` 的 token 规则 | 两侧（Go `main.go:566`；Rust `http_api.rs:95`） |
-| `/url/:shortURL` | GET | 短链 301 跳转 | 无 | 两侧（Go `main.go:567`；Rust `http_api.rs:96`） |
+| `/metrics` | GET | Prometheus 指标 | `http_access_token` | 仅 Go 主 listener（`main.go:528`）；Rust 只在 HTTP API 端口提供（`http_api.rs:72-82`，主 listener 缺 uploadAuth 等价中间件，暂不挂） |
+| `/url` | POST | 创建短链（表单 `url` / `token`） | 按 `lotus_password` 的 token 规则 | 两侧（Go `main.go:572`；Rust `http_api.rs:95`） |
+| `/url/:shortURL` | GET | 短链 301 跳转 | 无 | 两侧（Go `main.go:573`；Rust `http_api.rs:96`） |
 
 补充说明：
 
-- **`/getid` 的条件挂载**：Go 在 `lotus_grpc` 成功接管 idmap 后不再注册本地 `/getid`（`main.go:507-509`）；Rust 判定相同（`mount_getid=false`，`upload_http.rs:82-97`），但任一 gRPC 环节失败降级时仍挂本地路由。
-- **Go 主 listener 上的其余路由**（本包只核实 Go 侧）：反向 HTTP webhook `POST /{webhook_path}`（`main.go:530`）、`/channel_temp` 静态目录（`main.go:532`，上传产物外链前缀）、`/webui/*`（`main.go:533-542`，`frp_port=0` 且未禁用时）、正向 WS `GET /{ws_server_path}`（`main.go:554-563`）、身份文件 `GET /{appid}.json`（`main.go:568-575`）。
+- **`/getid` 的条件挂载**：Go 在 `lotus_grpc` 成功接管 idmap 后不再注册本地 `/getid`（`main.go:513-515`）；Rust 判定相同（`mount_getid=false`，`upload_http.rs:82-97`），但任一 gRPC 环节失败降级时仍挂本地路由。
+- **Go 主 listener 上的其余路由**（本包只核实 Go 侧）：反向 HTTP webhook `POST /{webhook_path}`（`main.go:536`）、`/channel_temp` 静态目录（`main.go:538`，上传产物外链前缀）、`/webui/*`（`main.go:539-548`，`frp_port=0` 且未禁用时）、正向 WS `GET /{ws_server_path}`（`main.go:560-569`）、身份文件 `GET /{appid}.json`（`main.go:574-581`）。
 - **Rust WebUI 挂载后的优先级**：`POST` 且路径不在 `/api` 前缀下才进 action 分派，其余归 WebUI（`http_api.rs:19-29`）。
 
 ## 鉴权标准
@@ -43,7 +43,7 @@ Gensokyo 有两个独立 HTTP 监听：
 
 配置 `http_access_token` 非空时，`Authorization` 头去掉 `Bearer ` 前缀、或查询参数 `access_token`，两者任一与配置值相等即放行；否则 **403** `{"error":"鉴权失败"}`。配置为空时完全不鉴权。
 
-- Go：`server/uploadpic.go:36-51`（`UploadAuthMiddleware`），挂载点 `main.go:516-525`。
+- Go：`server/uploadpic.go:36-51`（`UploadAuthMiddleware`），挂载点 `main.go:522-531`。
 - Rust：`upload_http.rs:107-108,833`（鉴权先于频控，失败不消耗额度）；`http_api.rs:11-12`（标准相同，从不回 401）。
 
 ### `lotus_password`（`/getid` 与短链）
@@ -63,7 +63,7 @@ Gensokyo 有两个独立 HTTP 监听：
 
 ## 正向 HTTP API listener（`http_address`）
 
-Go 在该 listener 上提供 **11 条按路径分派的专用路由**（`httpapi/httpapi.go:34-88`，均支持 POST JSON 与 GET 查询参数），外加免鉴权的 `GET /metrics`（`main.go:550`）；`http_access_token` 非空时其余路径全部先过同一 token 检查（`httpapi/httpapi.go:23-31`）：
+Go 在该 listener 上提供 **11 条按路径分派的专用路由**（`httpapi/httpapi.go:34-88`，均支持 POST JSON 与 GET 查询参数），外加免鉴权的 `GET /metrics`（`main.go:556`）；`http_access_token` 非空时其余路径全部先过同一 token 检查（`httpapi/httpapi.go:23-31`）：
 
 | 路径 | 对应 action | 锚点（`httpapi/httpapi.go`） | 适用版本 |
 |------|-------------|------------------------------|----------|
@@ -72,7 +72,7 @@ Go 在该 listener 上提供 **11 条按路径分派的专用路由**（`httpapi
 | `/send_private_msg` | `send_private_msg` | `:46-53` | 两侧 |
 | `/send_private_msg_sse` | `send_private_msg_sse` | `:54-61` | 两侧 |
 | `/get_group_list` | `get_group_list` | `:62-65` | 两侧 |
-| `/get_friend_list` | `get_friend_list` | `:66-69` | 两侧（Rust 重构版该 action 仍在实现中，返回 `1500`，见 [API 介绍](./api介绍.md)） |
+| `/get_friend_list` | `get_friend_list` | `:66-69` | 两侧（Rust 侧读写均已实现，恒回 `retcode 0`，见 [API 介绍](./api介绍.md)） |
 | `/put_interaction` | `put_interaction` | `:70-73` | 两侧 |
 | `/delete_msg` | `delete_msg` | `:74-77` | 两侧 |
 | `/delete_group_msg` | `delete_group_msg` | `:78-81` | 两侧 |
@@ -113,12 +113,12 @@ Go 侧服务端实现：`server/getIDHandler.go:113-374`；Rust 侧服务端：`
 
 | 配置项 | Go 默认值 | Rust 默认值 | 语义 | 适用版本 |
 |--------|-----------|-------------|------|----------|
-| `port` | `"15630"`（`template/config_template.go:57`） | `"15630"`（`crates/gensokyo-config/templates/config.yml:54`） | 主 listener 端口：idmaps / 图床 / 上传 / `/getid` / WebUI / 正向 WS 对外端口；`lotus=true` 时被 `backup_port` 替代 | 两侧 |
-| `backup_port` | `"5200"`（`template/config_template.go:58`） | `"5200"`（`crates/gensokyo-config/templates/config.yml:55`） | **主 listener 语义两侧一致**：`lotus=true` 时主 listener 用它替代 `port`（Go `main.go:489-494`；Rust `boot.rs:1264-1273`、`tests/lotus.rs:82-99`）。Go 侧它**还**参与 `ComposeWebUIURL` 系对外 URL 组装（`config/config.go:1223-1265`，图床/idmap/WebUI 对外地址标准）；Rust 模板注释额外标明仅 `enable_ws_server=true` 时生效，`false` 时主路由落 `http_address`（`config.yml:55`） | 两侧（Go 多一层 URL 组装用途） |
-| `http_address` | `""`，空则不启正向 HTTP API listener（`template/config_template.go:233-234`） | 同字段同用途（`crates/gensokyo-config/templates/config.yml:232`） | 正向 HTTP API 监听地址（如 `0.0.0.0:5700`） | 两侧 |
-| `http_access_token` | `""`（`template/config_template.go:235`） | 鉴权标准同 Go（`http_api.rs:11-12`） | `http_access_token` 上传/删除/探活与正向 HTTP API 共用令牌，见上文鉴权标准 | 两侧 |
-| `lotus_password` | `""`（`template/config_template.go:60`） | 同字段（`upload_http.rs:737-746` 读取） | `/getid` 与短链的 HMAC 签名密钥 | 两侧 |
-| `ws_server_path` | `"ws"` 等（`template` 正向 WS 段；Go `main.go:556-562`） | 同字段（`crates/gensokyo-config/templates/config.yml:83`） | 正向 WS 挂载路径（`nil` 特殊值监听根路径） | 两侧 |
+| `port` | `"15630"`（`template/config_template.go:61`） | `"15630"`（`crates/gensokyo-config/templates/config.yml:54`） | 主 listener 端口：idmaps / 图床 / 上传 / `/getid` / WebUI / 正向 WS 对外端口；`lotus=true` 时被 `backup_port` 替代 | 两侧 |
+| `backup_port` | `"5200"`（`template/config_template.go:62`） | `"5200"`（`crates/gensokyo-config/templates/config.yml:55`） | **主 listener 语义两侧一致**：`lotus=true` 时主 listener 用它替代 `port`（Go `main.go:495-500`；Rust `boot.rs:1264-1273`、`tests/lotus.rs:82-99`）。Go 侧它**还**参与 `ComposeWebUIURL` 系对外 URL 组装（`config/config.go:1223-1265`，图床/idmap/WebUI 对外地址标准）；Rust 模板注释额外标明仅 `enable_ws_server=true` 时生效，`false` 时主路由落 `http_address`（`config.yml:55`） | 两侧（Go 多一层 URL 组装用途） |
+| `http_address` | `""`，空则不启正向 HTTP API listener（`template/config_template.go:242`） | 同字段同用途（`crates/gensokyo-config/templates/config.yml:232`） | 正向 HTTP API 监听地址（如 `0.0.0.0:5700`） | 两侧 |
+| `http_access_token` | `""`（`template/config_template.go:243`） | 鉴权标准同 Go（`http_api.rs:11-12`） | `http_access_token` 上传/删除/探活与正向 HTTP API 共用令牌，见上文鉴权标准 | 两侧 |
+| `lotus_password` | `""`（`template/config_template.go:64`） | 同字段（`upload_http.rs:737-746` 读取） | `/getid` 与短链的 HMAC 签名密钥 | 两侧 |
+| `ws_server_path` | `"ws"` 等（`template` 正向 WS 段；Go `main.go:562-568`） | 同字段（`crates/gensokyo-config/templates/config.yml:83`） | 正向 WS 挂载路径（`nil` 特殊值监听根路径） | 两侧 |
 
 ## 相关页面
 

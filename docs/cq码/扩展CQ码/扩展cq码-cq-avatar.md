@@ -37,7 +37,7 @@ import TryInPlayground from '../../components/cq/TryInPlayground.vue'
 
 ### 残余差异
 
-`docs/rust-handover.md:127`（§6 ⑰）登记了 4 条：`app_id` 异常时拼出的 URL 与 Go 不同、idmap 反查只有一维、头像图追加在 `images` 末尾、`qq` 形态上的差异。前两条的代码锚点即上文的 `crates/gensokyo-runtime/src/deferred.rs:2435-2462`，细节以该节为准。
+`docs/rust-handover.md` §6 ⑰ 登记了 4 条：`app_id` 异常时拼出的 URL 与 Go 不同、idmap 反查只有一维、头像图追加在 `images` 末尾、`qq` 形态上的差异。前两条的代码锚点即上文的 `crates/gensokyo-runtime/src/deferred.rs:2435-2462`，细节以该节为准。
 
 ## 使用示例
 

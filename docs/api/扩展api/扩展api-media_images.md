@@ -3,7 +3,7 @@
 > 官方文档：素材管理页（页脚 2026-10-21）。Gensokyo 扩展 API，三个 action 共用同一条上传链路：`prepare` → 预签名 PUT → `complete`。
 
 > [!WARNING]
-> **适用版本：仅 Rust 重构版。** 本页三个 action（`upload_media_image` / `get_media_image_list` / `delete_media_image`）只在 Rust 重构版注册（`crates/gensokyo-actions/src/register.rs:315,166,94`）；**Go 生产版没有这些 action**——素材上传链在 Go 中仅供 Markdown/keyboard 图片消费点内部调用，`handlers/media_asset.go:18-19` 明确「本文件不注册 OneBot action」。在 Go 版调用这三个 action 会得到未知 action 回执。
+> **适用版本：仅 Rust 重构版。** 本页三个 action（`upload_media_image` / `get_media_image_list` / `delete_media_image`）只在 Rust 重构版注册（`crates/gensokyo-actions/src/register.rs:319,166,94`）；**Go 生产版没有这些 action**——素材上传链在 Go 中仅供 Markdown/keyboard 图片消费点内部调用，`handlers/media_asset.go:18-19` 明确「本文件不注册 OneBot action」。在 Go 版调用这三个 action 会得到未知 action 回执。
 
 素材管理用于把图片上传到 QQ 官方素材库，换取 `qqbot-media://image/v1/<token>` 引用。该引用可直接写进 Markdown 图片语法与 keyboard 按钮图片字段，Gensokyo **原样透传**（不下载、不转存）。
 
