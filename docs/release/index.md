@@ -7,7 +7,8 @@
 
 | 版本 | 主题 |
 |------|------|
-| [Release016](#release016) | **未封版 · 在飞**——分层架构接入主链 · 素材管理 / @全员 / 单聊卡片 · CQ 最大兼容 |
+| [Release017](#release017) | **在飞**——官方 2026-12 对接（P0 事件迁移 · 3 新群事件 · dto 补齐 · get_group_announces · suggest_prompt · @全体渲染 · 单聊卡片 · 撤回幂等） · arch_mode 删除（一律新链） · kick 的 add_blacklist 移除（Breaking） |
+| [Release016](#release016) | **已封版**——分层架构接入主链 · 素材管理 / @全员 / 单聊卡片 · CQ 最大兼容 |
 | [Release015](#release015) | 富媒体上传重试 · 群成员管理与指令面板 |
 | [Release014](#release014) | `[CQ:wakeup]` C2C 互动召回 · 路径与去重修复 |
 | [Release013](#release013) | `[CQ:reply]` REFIDX · `set_group` 系列统一 |
@@ -19,12 +20,28 @@
 
 ---
 
+## Release017
+
+- 官方 2026-12 对接批：`GROUP_MSG_RECEIVE` / `GROUP_MSG_REJECT` 合并为 `GROUP_BOT_RECV_SCOPE_CHANGE`（P0），新增 3 个群事件（主动消息开关变更 / 成员角色变更 / 机器人权限变更），dto 补齐（群信息 owner 字段、`bot_state` 的 `admin_permissions`、`mentions` 值类型）。
+- 新增 action `get_group_announces`（群公告，`cursor` / `limit` 分页，nil 转 `[]`）；`send_private_msg` 新增可选参数 `suggest_prompt`（≤3 条、每条 ≤20 码点，违规回 `1400`）。
+- 群聊 @全体渲染为 `<qqbot-at-everyone />`（C2C 剥离不产出）；单聊图文卡片 `msg_type=8` 三路支持（内联 / 纯卡片 / wakeup 卡）。
+- 撤回幂等：`40064009` / `40064010` 由失败改成功，回 `retcode 0`。
+- Breaking：`set_group_kick` 与 `[CQ:set_group,action=kick]` 的 `add_blacklist` 参数移除。
+- `40034105` 主动消息失败自动诊断；频控日志的过期说法修正。
+- `arch_mode` 删除：一律走 `internal/` + `adapter/` 新链，旧配置静默忽略（主仓 PR 在飞，条目追加中）。
+
+在飞版本，changelog 与内容仍会追加；待联调清单见 changelog 与各文档注记。
+
+上游变更：[CHANGELOG_v017.md](https://github.com/Te-River/Gensokyo-NewQQ/blob/main/release_log/CHANGELOG_v017.md)
+
 ## Release016
 
 > [!WARNING]
-> **v016 尚未封版、当前在飞**：主仓库 `release_log/CHANGELOG_v016.md` 顶部**没有** `> 🚀 **已封版**` 那一行（对比 `CHANGELOG_v015.md:3` 有），仓库 tag 也只打到 `Release015`、无 `Release016`；同时下一版 `CHANGELOG_v017.md` 尚未创建。因此下面列的是**自 Release015 以来累积到当前 `main` 的在飞变更**，仍在按请求继续追加，发布说明以封版当天的 changelog 全文为准。
+> **v016 已封版**：主仓库 `CHANGELOG_v016.md` 顶部有封版横幅、轻量 tag `Release016` 在案；当前在飞版本为 **Release017**（`CHANGELOG_v017.md` 活跃，自 Release016 封版后累积，changelog 仍会追加）。
 >
-> 本仓封版惯例：changelog 定稿 → 顶部加 `> 🚀 **已封版**：ReleaseNNN 已封版，后续变更请记录到 CHANGELOG_vNNN+1.md` → 新建下一版 stub → 打轻量 tag `ReleaseNNN` 并推送 → 跑 `.\build.ps1`。
+> 本仓封版惯例不变：changelog 定稿 → 顶部加已封版横幅 → 新建下一版 stub → 打轻量 tag `ReleaseNNN` 并推送 → 跑 `.\build.ps1`。
+>
+> 本节为 v016 封版内容汇总；其中 `arch_mode` 三模式开关已于 Release017 删除（一律新链），见 Release017 节。
 
 - 生产主链接入 `internal/` + `adapter/` 分层架构，按 `arch_mode` 逐请求切换（`new` 默认，`legacy` 可一键回退）。
 - 群管理三接口（`get_group_join_request_list` / `get_group_bot_state` / 审批策略）按官方现文档对齐字段（`cursor` / `list` 等）。
