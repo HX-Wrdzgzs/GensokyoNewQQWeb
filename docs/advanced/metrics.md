@@ -10,7 +10,7 @@ Gensokyo-NewQQ 内置了完整的 Prometheus 指标暴露能力，方便你对�
 - **鉴权**: 主 listener 上的 `/metrics` 挂在 `server.UploadAuthMiddleware()` 之下（`main.go:528`，中间件本体 `server/uploadpic.go:37-51`）——配置了 `http_access_token` 后 Grafana 直抓会回 **403**，抓取必须带 `Authorization: Bearer <token>` 或 `?access_token=<token>`；token 为空时不鉴权
 - 配置了 `http_address` 时，该 listener 上另注册一份**不鉴权**的 `/metrics`（`main.go:556`）
 
-鉴权与探针配置的完整说明见[健康检查与运维](/guide/operations)。
+鉴权与探针配置的完整说明见[健康检查与运维](/advanced/operations)。
 
 ## 完整指标列表
 

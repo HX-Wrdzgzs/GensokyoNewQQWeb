@@ -3,7 +3,7 @@
 Rust 工作区的构建入口只有一个：`cargo xtask build`（`.cargo/config.toml` 里的别名，等价于 `cargo run -p xtask -- build`）。
 
 > [!IMPORTANT]
-> **`Rust` 分支自 2026-11-18 起（提交 `63cd9b0`）是纯 Rust 工程**：Go 遗留源码树、`go.mod` / `go.sum` 与 Go 专用 CI 已一并移除；`build.ps1` 保留为 `cargo xtask build` 的**薄包装**（只翻译参数与选工具链，构建逻辑全在 xtask；主仓 `readme.md`、`AGENTS.md` 与 `docs/rust-build.md` 均如此记载）。`main` 分支（Go 生产主线）的 `build.ps1` 仍是完整的 Go 构建链，说明见[编译构建](/guide/build)。
+> **`Rust` 分支自 2026-11-18 起（提交 `63cd9b0`）是纯 Rust 工程**：Go 遗留源码树、`go.mod` / `go.sum` 与 Go 专用 CI 已一并移除；`build.ps1` 保留为 `cargo xtask build` 的**薄包装**（只翻译参数与选工具链，构建逻辑全在 xtask；主仓 `readme.md`、`AGENTS.md` 与 `docs/rust-build.md` 均如此记载）。`main` 分支（Go 生产主线）的 `build.ps1` 仍是完整的 Go 构建链，说明见[编译构建](/advanced/build)。
 
 ## 工具链
 
@@ -85,7 +85,7 @@ cargo xtask build --linux-only             # 只 Linux
 
 `gensokyo-webui` 用 `rust-embed` 在**编译期**读取 `webui/dist/` 目录，目录缺失会直接编译失败。该目录虽被 `.gitignore` 忽略，但 **6 个占位文件（含 `index.html`）经 `!` 例外入库**（`.gitignore:48-60`，与 `xtask/src/build.rs` 的 `WEBUI_PLACEHOLDERS` / `WEBUI_INDEX_PLACEHOLDER` 同一组文件）——**clean clone 可以直接 `cargo build` / `cargo xtask build`**，无需先跑任何构建；目录缺失时 xtask 也会自动补齐这 6 个占位文件。
 
-构建真实前端：该分支不含 `frontend/` 源码（Vue3 + Quasar 在 Go 主仓 `main` 分支），在其 `cd frontend && npm run build` 后把产出的 `dist/` 覆盖到本仓 `webui/dist/`；只要存在 `webui/dist/css/style.css`，xtask 就不再写占位文件。
+构建真实前端：Go 主仓 `main` 分支的前端也已改为零构建——vendored Vue 3 ESM 与手写 JS 全部在 `webui/dist/` 入库，没有 `frontend/` 工程，也没有 npm 构建步骤。需要真实前端时把 `main` 分支的 `webui/dist/` 内容覆盖到本仓 `webui/dist/` 即可（页面调用的新 REST 端点以 Rust 侧实际实现为准）；只要存在 `webui/dist/css/style.css`，xtask 就不再写占位文件。
 
 ## `--no-webui` 的语义
 

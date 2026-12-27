@@ -19,7 +19,7 @@ Gensokyo-NewQQ 正在主仓库的 `Rust` 分支上，用 Rust 逐步重写这套
 | Rust workspace | Rust | `crates/` + `xtask/` | `cargo xtask build`（`Rust` 树的 `build.ps1` 只是它的薄包装） | 独立二进制 `gensokyo`，重写进行中 |
 
 > [!WARNING]
-> **`Rust` 分支自 2026-11-18 起（提交 `63cd9b0`）是纯 Rust 工程**：Go 遗留源码树（`handlers/` / `Processor/` / `botgo/` / `go-silk/` 等）、`go.mod` / `go.sum` 与 Go 专用 CI 一并移除；`build.ps1` 保留为 `cargo xtask build` 的**薄包装**（只翻译参数与选工具链，构建逻辑全在 xtask）。`main` 分支的 `build.ps1` 仍是完整 Go 链：设 `GOPROXY` / `CGO_ENABLED=0`（`build.ps1:28-30`）、`-NoWebUI` 走 `-tags=small`（`:94`）——两条链的脚本职责不同，别把 Rust 侧的说法套到 Go 版构建文档上（见[编译构建](/guide/build)）。
+> **`Rust` 分支自 2026-11-18 起（提交 `63cd9b0`）是纯 Rust 工程**：Go 遗留源码树（`handlers/` / `Processor/` / `botgo/` / `go-silk/` 等）、`go.mod` / `go.sum` 与 Go 专用 CI 一并移除；`build.ps1` 保留为 `cargo xtask build` 的**薄包装**（只翻译参数与选工具链，构建逻辑全在 xtask）。`main` 分支的 `build.ps1` 仍是完整 Go 链：设 `GOPROXY` / `CGO_ENABLED=0`（`build.ps1:28-30`）、`-NoWebUI` 走 `-tags=small`（`:94`）——两条链的脚本职责不同，别把 Rust 侧的说法套到 Go 版构建文档上（见[编译构建](/advanced/build)）。
 
 > [!WARNING]
 > Go 主链的 `arch_mode` 开关已删除，消息链路一律走 `internal/` + `adapter/` 分层新链，Rust 二进制从不在其范围内。两者互不混用：Rust 版是独立的可执行程序；Go 源码现在只保留在 `main` 分支（`Rust` 分支已移除，`main` 侧继续作为 parity 参照与回退路径）。
@@ -36,7 +36,7 @@ Rust 侧 `arch_mode` 仅为配置兼容显示字段，无行为切换。
 
 ## 配置 v2 与 Rust 兼容窗口
 
-Go 主链的 `config.yml` 启动时自动原地升级到版本 2：18 个旧键改为全小写下划线名，原文件备份为 `config.yml.v1.bak`，机制与映射表见[配置指南](/guide/configuration)。Rust 重写分支暂不识别 v2 键名，同步批另走；在此之前 Rust 侧沿用 v1 配置，或接受改名键静默丢值。
+Go 主链的 `config.yml` 启动时自动原地升级到版本 2：18 个旧键改为全小写下划线名，原文件备份为 `config.yml.v1.bak`，机制与映射表见[配置指南](/config/configuration)。Rust 重写分支暂不识别 v2 键名，同步批另走；在此之前 Rust 侧沿用 v1 配置，或接受改名键静默丢值。
 
 ## `crates/` 十库清单
 
@@ -91,7 +91,7 @@ M4 验收仍在进行，链路补齐按波次继续推进（`docs/rust-m0.md:35-
 - 错误码标准：未注册的 action 回 **`1404`（未知 action）**；已注册但上游端点缺失的占位 action 回 **`1500`**；两者都不是静默丢弃或伪造成功。
 - `backup_port` 与 `/getid` 的两端语义差异等，见差异清单页；`get_friend_list` 读写两侧均已实现（P64a/P64b），恒回 `retcode 0`。
 
-[能力矩阵](/guide/matrix)中的「已映射 / 适配实现 / 项目扩展」这些分类描述的是 **Go 版本**，请勿直接套用到 Rust 二进制。
+[能力矩阵](/features/matrix)中的「已映射 / 适配实现 / 项目扩展」这些分类描述的是 **Go 版本**，请勿直接套用到 Rust 二进制。
 
 ## 继续阅读
 

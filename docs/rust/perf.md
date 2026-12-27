@@ -88,4 +88,4 @@
 - [Rust 重构概览](/rust/overview)：双树现状、里程碑与 M4 验收。
 - [构建与验证](/rust/build)：release 配置、交叉工具链引导与基准命令。
 - [Rust 与 Go 的差异清单](/rust/actions)：action 与端点层面的两端差异。
-- [Prometheus 监控指标](/guide/metrics)：Go 版运行期指标说明。
+- [Prometheus 监控指标](/advanced/metrics)：Go 版运行期指标说明。

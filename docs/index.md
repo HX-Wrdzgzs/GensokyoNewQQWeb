@@ -11,7 +11,7 @@ hero:
       link: /guide/start
     - theme: alt
       text: 配置指南
-      link: /guide/configuration
+      link: /config/configuration
     - theme: alt
       text: 查看主仓库
       link: https://github.com/Te-River/Gensokyo-NewQQ
@@ -27,13 +27,9 @@ features:
     details: 通过 idmap 维护 OpenID 与下游数字 ID 的对应关系，并处理 @、回复、图片、语音、视频和 Markdown 等消息。
   - title: 项目扩展能力
     details: 在 OneBot V11 常用接口之外提供头像、分享链接、按钮交互等扩展 API 与 CQ 码。
-  - title: WebUI 管理入口
-    details: 提供实例配置与管理入口；实际页面、路径和功能以当前运行版本为准，部署前应修改默认凭据并限制访问范围。
+  - title: WebUI 管理面板
+    details: 零构建前端随二进制嵌入；图形 / 源码双模式编辑配置、idmap / echo / botstats 数据浏览、5 秒采样监控历史曲线，以及收发记录持久化的 QQ 式消息台。部署前应修改默认凭据并限制访问范围。
 ---
-
-<script setup>
-import Playground from './components/Playground.vue'
-</script>
 
 <div class="custom-home-content" style="max-width: 1152px; margin: 40px auto; padding: 0 24px;">
 
@@ -60,13 +56,8 @@ Gensokyo-NewQQ 负责协议转换与连接管理。命令解析、插件加载�
 
 1. 阅读[项目概览](/guide/overview)，确认 Gensokyo 与下游框架的职责边界。
 2. 按[快速开始](/guide/start)完成机器人注册、下载和首次连接。
-3. 使用[配置指南](/guide/configuration)设置 Intent、WebSocket、HTTP 和 WebUI。
-4. 在[能力矩阵](/guide/matrix)中检索 API、CQ 码和项目扩展能力。
-
-## CQ 码转换演练场
-
-在下方输入常见 OneBot CQ 码，查看网页端的解析和预览结果。该演练场用于理解语法，不代表当前 QQ 官方接口一定接受对应消息；实际支持情况请结合能力矩阵和运行版本验证。
-
-<Playground />
+3. 使用[配置指南](/config/configuration)设置 Intent、WebSocket、HTTP 和 WebUI，连接方式见[连接方式](/guide/connections)。
+4. 在[能力矩阵](/features/matrix)中检索 API、CQ 码和项目扩展能力。
+5. 到 [CQ 码转换演练场](/features/playground)输入常见 CQ 码，查看解析与预览结果。
 
 </div>

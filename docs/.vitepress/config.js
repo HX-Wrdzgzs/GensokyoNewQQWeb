@@ -17,41 +17,46 @@ export default defineConfig({
     },
     nav: [
       { text: '首页', link: '/' },
-      { text: '快速开始', link: '/guide/start' },
-      { text: '配置指南', link: '/guide/configuration' },
-      { text: '能力矩阵', link: '/guide/matrix' },
-      { text: 'WebUI', link: '/guide/webui' },
+      { text: '入门', link: '/guide/overview' },
+      { text: '配置', link: '/config/configuration' },
+      { text: '功能', link: '/features/matrix' },
+      { text: 'API', link: '/api/api介绍' },
+      { text: '进阶', link: '/advanced/idmap' },
+      { text: 'Release', link: '/release/' },
       { text: '主仓库', link: 'https://github.com/Te-River/Gensokyo-NewQQ' }
     ],
     sidebar: [
       {
-        text: '开始使用',
+        text: '入门',
         items: [
           { text: '项目概览', link: '/guide/overview' },
           { text: '快速上手', link: '/guide/start' },
-          { text: '配置指南', link: '/guide/configuration' },
-          { text: '编译构建', link: '/guide/build' },
-          { text: '能力矩阵', link: '/guide/matrix' },
-          { text: 'Release 更新', link: '/release/' },
-          { text: '本版新增功能', link: '/本版新增功能' }
+          { text: '连接方式', link: '/guide/connections' },
+          { text: '创建 QQ 机器人并配置', link: '/guide/qq-bot-setup' },
+          { text: 'WebUI 管理面板', link: '/guide/webui' },
+          { text: '登录与账户管理', link: '/guide/webui-auth' }
         ]
       },
       {
-        text: '核心机制',
+        text: '配置',
         items: [
-          { text: 'idmap 虚拟 ID 映射', link: '/idmap' },
-          { text: 'Markdown 消息发送', link: '/文档-markdown消息' },
-          { text: 'Gensokyo 语法参考', link: '/Gensokyo语法参考' },
-          { text: 'Fork 依赖：botgo', link: '/forks/botgo' },
-          { text: 'Fork 依赖：go-silk', link: '/forks/go-silk' }
+          { text: '配置指南', link: '/config/configuration' },
+          { text: '配置版本 2 与自动迁移', link: '/config/migration-v2' },
+          { text: '图床与 oss_type', link: '/config/oss-type' }
         ]
       },
       {
-        text: '接口与事件',
+        text: '功能',
         items: [
-          { text: 'API 介绍', link: '/api/api介绍' },
-          { text: 'HTTP 端点', link: '/api/http端点' },
-          { text: '扩展 API 文档', link: '/api/扩展API文档' },
+          { text: '能力矩阵', link: '/features/matrix' },
+          { text: 'Markdown 消息', link: '/features/markdown' },
+          { text: 'Gensokyo 语法参考', link: '/features/grammar' },
+          { text: 'CQ 码转换演练场', link: '/features/playground' }
+        ]
+      },
+      {
+        text: 'CQ 码',
+        items: [
           { text: 'CQ 码汇总', link: '/cq码/CQ码汇总' },
           { text: '扩展 CQ 码汇总', link: '/cq码/扩展CQ码汇总' },
           {
@@ -95,7 +100,15 @@ export default defineConfig({
               { text: '[CQ:poke] 戳一戳', link: '/cq码/扩展CQ码/扩展cq码-cq-poke' },
               { text: '[CQ:node] 合并转发节点', link: '/cq码/扩展CQ码/扩展cq码-cq-node' }
             ]
-          },
+          }
+        ]
+      },
+      {
+        text: 'API',
+        items: [
+          { text: 'API 介绍', link: '/api/api介绍' },
+          { text: 'HTTP 端点', link: '/api/http端点' },
+          { text: '扩展 API 文档', link: '/api/扩展API文档' },
           {
             text: '扩展 API',
             collapsed: true,
@@ -115,17 +128,22 @@ export default defineConfig({
         ]
       },
       {
-        text: 'WebUI 管理面板',
+        text: '进阶',
         items: [
-          { text: '界面与安全说明', link: '/guide/webui' },
-          { text: '登录与账户管理', link: '/guide/webui-auth' }
+          { text: '架构与启动顺序', link: '/advanced/architecture' },
+          { text: 'idmap 虚拟 ID 映射', link: '/advanced/idmap' },
+          { text: '编译构建', link: '/advanced/build' },
+          { text: '健康检查与运维', link: '/advanced/operations' },
+          { text: 'Prometheus 监控指标', link: '/advanced/metrics' },
+          { text: '故障排查', link: '/advanced/troubleshooting' }
         ]
       },
       {
-        text: '运维与监控',
+        text: '版本与变更',
         items: [
-          { text: '健康检查与运维', link: '/guide/operations' },
-          { text: 'Prometheus 监控指标', link: '/guide/metrics' }
+          { text: 'Release 更新', link: '/release/' },
+          { text: '本版新增功能', link: '/release/new-features' },
+          { text: 'Release008 详情', link: '/release/v008' }
         ]
       },
       {
@@ -138,16 +156,13 @@ export default defineConfig({
         ]
       },
       {
-        text: '示例项目',
+        text: '项目与更多',
         items: [
-          { text: 'Amia 晓山瑞希', link: '/guide/amia' }
-        ]
-      },
-      {
-        text: '更多资料',
-        items: [
-          { text: '创建 QQ 机器人并配置', link: '/开始使用' },
-          { text: '文档索引', link: '/更多文档' }
+          { text: 'Fork 依赖：botgo', link: '/forks/botgo' },
+          { text: 'Fork 依赖：go-silk', link: '/forks/go-silk' },
+          { text: 'Amia 示例项目', link: '/guide/amia' },
+          { text: '文档索引', link: '/reference/' },
+          { text: '历史存档：语雀旧教程', link: '/reference/legacy-yuque' }
         ]
       }
     ],

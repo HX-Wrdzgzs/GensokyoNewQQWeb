@@ -26,13 +26,13 @@ OneBot V11 客户端
 - 支持群聊、C2C 私聊等事件的转换。
 - 通过 idmap 在 OpenID 与下游使用的数字 ID 之间建立映射。
 - 支持文字、图片、语音、视频、Markdown 等消息类型，并提供项目扩展 API 与 CQ 码。
-- 提供 WebUI 管理入口，便于查看和调整实例配置。
+- 内置 WebUI 管理面板：图形 / 源码改配置、状态与监控曲线、数据浏览、日志与消息台，入口见 [WebUI 管理面板](/guide/webui)。
 
 ## 本站适合谁
 
 ### 部署者
 
-从快速开始和配置指南入手，完成凭证、Intent、连接方式和 WebUI 的基础设置。
+从[快速上手](/guide/start)和[配置指南](/config/configuration)入手，完成凭证、Intent、连接方式和 WebUI 的基础设置；架构与启动顺序见[架构与启动顺序](/advanced/architecture)。
 
 ### 插件开发者
 

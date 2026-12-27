@@ -37,48 +37,16 @@ settings:
 
   # Gensokyo HTTP / WebUI 服务端口
   port: "15630"
+  frp_port: "0"
   disable_webui: false
+  auto_open_webui: false
   server_user_name: "admin"
   server_user_password: "change_me_now"
 ```
 
 ## 配置版本 2 与自动迁移
 
-自 Release017 起，配置文件版本号为 **2**。版本 2 只做一件事：把 18 个旧键改成全小写下划线名，并写入 `version: 2`——配置结构本身不变（不做扁平化）。首次运行生成的 `config.yml` 从模板出来就是版本 2；下表的旧键名只会出现在版本 1 及更早的历史配置里。
-
-启动时程序会检测版本号并自动迁移：
-
-- 版本低于 2 时，沿版本链（0 → 1 → 2）原地升级。
-- 迁移前把原文件备份为同目录的 `config.yml.v1.bak`。备份文件名固定，已存在同名备份时直接覆盖。
-- 迁移结果经「临时文件 + 改名」写入，不会出现写了一半的配置文件。
-- 版本已是 2 或更高时幂等跳过，不做任何改动。
-- 迁移任一步失败都会记录错误并退出进程，不会带着未迁移的配置继续运行。
-
-> [!WARNING] 降级要恢复备份
-> 老版本程序不认识改名后的键，读 v2 配置会把它们静默当成默认值。降级到老版本前，请把同目录的 `config.yml.v1.bak` 恢复回 `config.yml`。
-
-### 键名映射（v1 → v2）
-
-| 旧键（v1） | 新键（v2） |
-|---|---|
-| `record_sampleRate` | `record_sample_rate` |
-| `record_bitRate` | `record_bit_rate` |
-| `No_White_Response` | `no_white_response` |
-| `AMsgRetryAsPMsg_Count` | `a_msg_retry_as_p_msg_count` |
-| `enableChangeWord` | `enable_change_word` |
-| `defaultChangeWord` | `default_change_word` |
-| `t_COS_BUCKETNAME` | `t_cos_bucket_name` |
-| `t_COS_REGION` | `t_cos_region` |
-| `t_COS_SECRETID` | `t_cos_secret_id` |
-| `t_COS_SECRETKEY` | `t_cos_secret_key` |
-| `b_BOS_BUCKETNAME` | `b_bos_bucket_name` |
-| `b_BCE_AK` | `b_bce_ak` |
-| `b_BCE_SK` | `b_bce_sk` |
-| `a_OSS_EndPoint` | `a_oss_endpoint` |
-| `a_OSS_BucketName` | `a_oss_bucket_name` |
-| `a_OSS_AccessKeyId` | `a_oss_access_key_id` |
-| `a_OSS_AccessKeySecret` | `a_oss_access_key_secret` |
-| `whiteList` | `white_list` |
+自 Release017 起配置文件版本号为 2：18 个旧键改成全小写下划线名，结构本身不变。启动自动迁移、备份策略、键名映射表与降级恢复步骤见 [配置版本 2 与自动迁移](/config/migration-v2)。
 
 ## 机器人凭证
 
@@ -108,80 +76,11 @@ settings:
 
 ## 选择连接方式
 
-### 反向 WebSocket
+Gensokyo 支持反向 WebSocket、正向 WebSocket、HTTP API 与反向 HTTP POST 四种方式，可组合使用；配置项与注意事项见 [连接方式](/guide/connections)。
 
-Gensokyo 根据 `ws_address` 主动连接 NoneBot2、Koishi 等下游客户端。适合下游客户端已经开放 OneBot 反向 WS 地址的部署方式。
+## 图片上传（`oss_type`）
 
-多个地址按数组填写，`ws_token` 与地址按顺序对应：
-
-```yaml
-ws_address:
-  - "ws://127.0.0.1:8080/onebot/v11/ws"
-  - "ws://127.0.0.1:6700/onebot/v11/ws"
-ws_token:
-  - "token_for_first_client"
-  - "token_for_second_client"
-```
-
-### 正向 WebSocket
-
-开启 `enable_ws_server` 后，下游客户端主动连接 Gensokyo。连接路径由 `ws_server_path` 决定，并建议始终设置 `ws_server_token`。
-
-上游较新的 `main` 已增加浏览器 WebSocket Origin 校验。无 `Origin` 的非浏览器客户端可继续连接；浏览器来源需要满足本地回环地址或配置域名等校验条件。
-
-### HTTP API 与反向 HTTP POST
-
-需要 HTTP 调用时，可配置 `http_address` 与 `http_access_token`；需要把事件推送到 HTTP 服务时，可使用 `post_url` 与 `post_secret`。不要在公网暴露无鉴权的 HTTP API。
-
-较新的上游提交还为 `/metrics`、`/healthz`、`/readyz` 和 `/updateport` 等端点补充了 Access Token 校验。固定版本部署时，应确认所用二进制是否已经包含对应修复。
-
-## 图片上传与 image_hosting
-
-Release008 新增统一的 `imagehosting` 实现，并把 `oss_type` 扩展到 4 至 10。当前配置模板中，各后端配置块直接位于 `settings` 下，而不是再额外嵌套一层 `image_hosting:`。
-
-| `oss_type` | 后端 | 主要字段 |
-|---:|---|---|
-| 0 | 本机上传 | `server_dir`、`port` 等 |
-| 1 | 旧腾讯云 COS | `t_cos_*` |
-| 2 | 百度云 BOS | `b_bce_ak`、`b_bce_sk` 等 |
-| 3 | 阿里云 OSS | `a_oss_*` |
-| 4 | 腾讯云 COS 自签 | `cos.*` |
-| 5 | Bilibili | `bilibili.*` |
-| 6 | QQ 频道 | `qq_channel.*` |
-| 7 | ChatGLM | `chatglm` 空配置块 |
-| 8 | Ukaka | `ukaka` 空配置块 |
-| 9 | 星野 | `xingye` 空配置块 |
-| 10 | Nature | `nature` 空配置块 |
-
-腾讯云 COS 自签示例：
-
-```yaml
-settings:
-  oss_type: 4
-  cos:
-    secret_id: "your_secret_id"
-    secret_key: "your_secret_key"
-    region: "ap-guangzhou"
-    bucket: "your-bucket"
-    domain: ""
-```
-
-Bilibili 与 QQ 频道示例：
-
-```yaml
-settings:
-  oss_type: 5
-  bilibili:
-    csrf_token: "your_bili_jct"
-    sessdata: "your_sessdata"
-    bucket: "openplatform"
-
-  qq_channel:
-    channel_id: "your_channel_id"
-    token: "QQBot your_token"
-```
-
-`oss_type` 同一时间只应选择一个。第三方免费上传后端可能随服务策略变化，生产环境优先使用自己可控的对象存储。Cookie、SecretKey 和授权 Token 不应出现在仓库、前端页面或公开日志中。
+`oss_type` 控制图片上传路径，当前枚举 0~10。7 号位自 Release017 起为 QQ 官方图床（`qq_official`），无需配置；原 7 号位图床已下线。完整枚举表、配置示例与选型说明见 [图床与 oss_type](/config/oss-type)。
 
 ## 出站 URL 转换与二维码
 
@@ -303,7 +202,9 @@ settings:
 
 ## WebUI
 
-`disable_webui` 控制是否启用 WebUI，`server_user_name` 与 `server_user_password` 用于登录。默认或弱密码只适合本地首次启动，部署前必须修改。
+WebUI 仅在 `frp_port` 为 `"0"` 且 `disable_webui` 为 `false` 时启用（不满足时不注册 `/webui/*` 路由）。`server_user_name` 与 `server_user_password` 用于登录，默认或弱密码只适合本地首次启动，部署前必须修改。
+
+`auto_open_webui`（默认 `false`）控制启动时是否自动打开浏览器：只在启动时判定一次，修改后需重启；与 WebUI 路由同门控（`frp_port=0` 且 `disable_webui=false`），未通过时不打开并记录原因日志。页面能力、REST 端点与启动顺序见 [WebUI 管理面板](/guide/webui)。
 
 将 WebUI 暴露到局域网或公网时，建议：
 
@@ -326,7 +227,7 @@ Release008 重构了缺失配置项的补全逻辑：
 
 ## 修改配置后的行为
 
-部分字段支持运行期间重新加载，但连接地址、机器人凭证、Intent、服务端口、WebSocket 服务、图片上传后端和 WebUI 登录信息等关键字段通常需要重启才能完全生效。
+部分字段支持运行期间重新加载，但连接地址、机器人凭证、Intent、服务端口、WebSocket 服务、图片上传后端、WebUI 登录信息和 `auto_open_webui` 等关键字段通常需要重启才能完全生效。
 
 修改后建议按以下顺序验证：
 

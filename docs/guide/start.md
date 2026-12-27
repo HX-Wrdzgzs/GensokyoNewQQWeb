@@ -56,7 +56,7 @@ settings:
 - `ws_address` 应指向下游 OneBot 客户端提供的反向 WebSocket 地址。
 - `ws_token` 应与下游客户端的鉴权配置一致。
 
-完整字段说明见[配置指南](/guide/configuration)。
+完整字段说明见[配置指南](/config/configuration)。
 
 ## 5. 启动下游 OneBot 客户端
 
@@ -106,6 +106,7 @@ settings:
 ## 下一步
 
 - [项目概览](/guide/overview)：了解网关职责和数据流。
-- [配置指南](/guide/configuration)：配置 Intent、WebSocket、HTTP 与 WebUI。
-- [能力矩阵](/guide/matrix)：检索 API、CQ 码和扩展能力。
-- [idmap 虚拟 ID 映射](/idmap)：理解 OpenID 与下游数字 ID 的转换。
+- [配置指南](/config/configuration)：配置 Intent、WebSocket、HTTP 与 WebUI。
+- [连接方式](/guide/connections)：选择反向 / 正向 WebSocket 或 HTTP 接入。
+- [能力矩阵](/features/matrix)：检索 API、CQ 码和扩展能力。
+- [idmap 虚拟 ID 映射](/advanced/idmap)：理解 OpenID 与下游数字 ID 的转换。

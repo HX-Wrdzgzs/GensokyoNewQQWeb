@@ -3,9 +3,9 @@
 ## 环境要求
 
 - **Go 1.26.10+**（`go.mod:3` 的 `go 1.26.10` 是硬性下限，低于该版本 `go build` 会拒绝编译）
-- Node.js 18+（构建前端时需要）
-- npm（构建前端时需要）
 - PowerShell 5.1+（`build.ps1` 对原生命令 stderr 有专门兼容处理）
+
+前端为零构建：vendored Vue 3 与手写 ESM 已全量入库到 `webui/dist/`，编译不需要 Node.js、npm 或任何前端构建步骤。
 
 ## 快速开始
 
@@ -14,18 +14,12 @@
 git clone https://github.com/Te-River/Gensokyo-NewQQ.git
 cd Gensokyo-NewQQ
 
-# 构建前端（可选，仓库已包含预构建 dist）
-cd frontend
-npm install
-npm run build
-cd ..
-
 # 编译（当前平台）
 go build -trimpath -ldflags="-s -w" -o gensokyo.exe .
 ```
 
-> [!WARNING]
-> 手动 `go build` 的前提是 **`webui/dist/` 目录存在**：前端产物通过 `//go:embed` 嵌入，目录缺失时编译直接失败。仓库以 `.gitignore` 忽略该目录，所以克隆后需要先跑 `.\build.ps1`（它的 `Ensure-WebUIDist` 会在缺 `webui/dist/css/style.css` 时自动补 **5 个占位文件**：`placeholder.html`、`css/placeholder.css`、`fonts/placeholder.txt`、`icons/placeholder.txt`、`js/placeholder.js`，见 `build.ps1:45-55`），或自己建出这组占位文件。
+> [!NOTE]
+> 手动 `go build` 的前提是 **`webui/dist/` 目录存在**：前端通过 `//go:embed` 嵌入，目录缺失时编译直接失败。正常克隆自带完整的零构建前端（`.gitignore` 对 `webui/dist/` 逐文件白名单入库，没有 `frontend/` 工程）；只有取不到这些文件的场景（如 CI 的精简检出）才需要 `.\build.ps1` 的 `Ensure-WebUIDist` 补 **5 个占位文件**（`placeholder.html`、`css/placeholder.css`、`fonts/placeholder.txt`、`icons/placeholder.txt`、`js/placeholder.js`，见 `build.ps1:68-77`），或自己建出这组占位文件。
 
 ## 使用构建脚本
 

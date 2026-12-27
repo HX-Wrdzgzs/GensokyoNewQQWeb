@@ -86,6 +86,6 @@ Rust 额外实现了 **25 个 Go 从未注册**的 action，登记在 `crates/ge
 - [Rust 重构概览](/rust/overview)：双树现状、里程碑与 parity 结论。
 - [构建与验证](/rust/build)：`panic = "abort"` 的运维必读与交叉工具链引导。
 - [性能对比](/rust/perf)：当前标准下的实测数字与优化手段可用性。
-- [能力矩阵](/guide/matrix)：**Go 版本**的 action 映射标准（勿套用到 Rust）。
+- [能力矩阵](/features/matrix)：**Go 版本**的 action 映射标准（勿套用到 Rust）。
 
 数据出处：主仓库 `Rust` 分支的 [17-go-rust-parity.md](https://github.com/Te-River/Gensokyo-NewQQ/blob/Rust/reports/refactor/17-go-rust-parity.md)、[docs/rust-m0.md](https://github.com/Te-River/Gensokyo-NewQQ/blob/Rust/docs/rust-m0.md) 与 `crates/` 源码。

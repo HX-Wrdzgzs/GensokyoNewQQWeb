@@ -9,24 +9,12 @@
 - 空凭据下登录请求会被必填校验拒绝（`webui/api.go:313-314` 的 `binding:"required"`）；
 - 登录比对严格匹配配置值（`webui/api.go:343-348` 的 `checkCredentials`），因此**必须先在 `config.yml` 设置自己的 `server_user_name` / `server_user_password`，再登录**。
 
+登录成功后服务端写入 `login_cookie`（HttpOnly，24 小时有效），浏览器之后的 API 请求都带该 cookie；cookie 缺失或失效时 API 返回 401。
+
 ## 账户管理
 
-### 添加机器人
+当前版本 WebUI 面向单个 Gensokyo 实例，界面不提供「添加 / 删除机器人」入口：账号信息来自 `GET /webui/api/accounts`，与 `config.yml` 中的 `app_id` 对应。
 
-1. 在左侧导航栏点击「添加机器人」
-2. 输入机器人的 AppID
-3. 点击「提交」创建新实例
-
-### 管理机器人
-
-在左侧导航栏的机器人列表中，点击对应机器人可进入详情页：
-
-- **查看状态** — CPU、内存、运行时间
-- **启动/停止** — 控制进程启停
-- **编辑配置** — 在线修改 `config.yml`
-- **编辑设备** — 修改设备信息文件
-- **发送消息** — 快速向群聊/好友发送测试消息
-
-### 删除机器人
-
-在机器人列表中，预定义机器人（来自配置文件）不可删除，手动添加的机器人可以删除。
+- 修改用户名或密码：编辑 `config.yml` 的 `server_user_name` / `server_user_password` 并重启 Gensokyo。
+- 页面能力（状态 / 数据 / 配置 / 日志 / 监控 / 设备 / 会话 / 消息台）见 [WebUI 管理面板](/guide/webui)。
+- 界面没有退出登录按钮；清除浏览器 cookie 或等待 24 小时过期即可重新登录。

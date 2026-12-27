@@ -122,7 +122,7 @@ BindIdentityToVuin(ruin:QQ:0:2870338968, 10001)
 当下游用 vUIN 发起操作时：
 
 1. 优先使用请求中携带的显式 OpenID 或 rUIN。
-2. 其次读取当前消息上下文中的 `last_seen`。
+2. 没有显式身份时，读取当前消息上下文中的 `last_seen`。
 3. 再从 `vuin_to_identity` 中选择一个可用于目标 API 的身份。
 
 如果一个 vUIN 下有多个 OpenID/rUIN，反查只附加本次发送需要的身份，不全量附加所有身份。

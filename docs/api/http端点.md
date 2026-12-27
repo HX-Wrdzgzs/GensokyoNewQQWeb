@@ -34,7 +34,7 @@ Gensokyo 有两个独立 HTTP 监听：
 补充说明：
 
 - **`/getid` 的条件挂载**：Go 在 `lotus_grpc` 成功接管 idmap 后不再注册本地 `/getid`（`main.go:513-515`）；Rust 判定相同（`mount_getid=false`，`upload_http.rs:82-97`），但任一 gRPC 环节失败降级时仍挂本地路由。
-- **Go 主 listener 上的其余路由**（本包只核实 Go 侧）：反向 HTTP webhook `POST /{webhook_path}`（`main.go:536`）、`/channel_temp` 静态目录（`main.go:538`，上传产物外链前缀）、`/webui/*`（`main.go:539-548`，`frp_port=0` 且未禁用时）、正向 WS `GET /{ws_server_path}`（`main.go:560-569`）、身份文件 `GET /{appid}.json`（`main.go:574-581`）。
+- **Go 主 listener 上的其余路由**（本包只核实 Go 侧）：反向 HTTP webhook `POST /{webhook_path}`（`main.go:536`）、`/channel_temp` 静态目录（`main.go:538`，上传产物外链前缀）、`/webui/*`（`main.go:253-262`，仅 `frp_port=0` 且未禁用时挂载；静态文件 + WebUI REST API，端点总表见 [WebUI 管理面板](/guide/webui#rest-端点)）、正向 WS `GET /{ws_server_path}`（`main.go:560-569`）、身份文件 `GET /{appid}.json`（`main.go:574-581`）。
 - **Rust WebUI 挂载后的优先级**：`POST` 且路径不在 `/api` 前缀下才进 action 分派，其余归 WebUI（`http_api.rs:19-29`）。
 
 ## 鉴权标准

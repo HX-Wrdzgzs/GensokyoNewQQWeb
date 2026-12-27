@@ -7,7 +7,7 @@
 
 | 版本 | 主题 |
 |------|------|
-| [Release017](#release017) | **在飞**——官方 2026-12 对接（P0 事件迁移 · 3 新群事件 · dto 补齐 · get_group_announces · suggest_prompt · @全体渲染 · 单聊卡片 · 撤回幂等） · arch_mode 删除（一律新链） · kick 的 add_blacklist 移除（Breaking） · 配置二版自动迁移（旧配置自动备份重建） |
+| [Release017](#release017) | **在飞**——官方 2026-12 对接（P0 事件迁移 · 3 新群事件 · dto 补齐 · get_group_announces · suggest_prompt · @全体渲染 · 单聊卡片 · 撤回幂等） · arch_mode 删除（一律新链） · kick 的 add_blacklist 移除（Breaking） · 配置二版自动迁移（旧配置自动备份重建） · WebUI 零构建重写 / 消息台 / 监控历史 / auto_open_webui · oss_type 7=QQ 官方图床 |
 | [Release016](#release016) | **已封版**——分层架构接入主链 · 素材管理 / @全员 / 单聊卡片 · CQ 最大兼容 |
 | [Release015](#release015) | 富媒体上传重试 · 群成员管理与指令面板 |
 | [Release014](#release014) | `[CQ:wakeup]` C2C 互动召回 · 路径与去重修复 |
@@ -30,6 +30,10 @@
 - `40034105` 主动消息失败自动诊断；频控日志的过期说法修正。
 - `arch_mode` 删除：一律走 `internal/` + `adapter/` 新链，旧配置静默忽略（主仓 PR 在飞，条目追加中）。
 - 配置二版自动迁移：启动时自动备份旧配置为 `config.yml.v1.bak` 并重建二版配置（18 个旧键改下划线命名，映射表见配置指南）；失败即报错退出；网页控制台保存接口加校验门、保存不再重启实例。
+- WebUI 零构建重写：vendored Vue 3 ESM 与手写 JS 直接入库 `webui/dist/`，`frontend/` Quasar 工程与 npm 构建步骤移除；新增 `devices` / `sessions`（含 DELETE 断开）端点，删除旧前端遗留的三条死/假路由。
+- WebUI R2/R3：idmap / echo / botstats 只读数据端点、纯文本 `POST messages` 发送、`contacts` 联系人端点；`/api/status` 追加 5 秒采样 `history`、真实 `counters`、`uptime_seconds`、`last_message_time`；启动顺序重排（WebUI 与字符图横幅先于 token、QQ 连接与反向 WS dial）；新增 `auto_open_webui`（默认 false，启动判定一次，门控 `frp_port=0` 且 `disable_webui=false`）。
+- 消息台持久会话历史：bbolt `message_history.db` 按联系人记最近 200 条收发文本（重启不丢），`GET messages/history` 只读查询（默认 100、上限 200，前端 5 秒轮询）；入站 c2c / 群文本走异步旁路写入，不改转发链路。
+- `oss_type=7` 改判 QQ 官方图床（`qq_official`，官方素材管理链产出 `qqbot-media://`，失败回退本地公网 URL）；原 7 号位图床整体下线且编号不保留，旧配置中残留的对应配置段会被静默忽略。
 
 在飞版本，changelog 与内容仍会追加；待联调清单见 changelog 与各文档注记。
 

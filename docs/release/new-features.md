@@ -40,22 +40,22 @@ suppress_disallowed_intents: true
 
 | Action | 范围 | 行为 |
 |--------|------|------|
-| [`get_avatar`](./api/扩展api/扩展api-get_avatar.md) | `-` | 获取 QQ 头像直链。 |
-| [`get_robot_share_link`](./api/扩展api/扩展api-get_robot_share_link.md) | `-` | 获取机器人分享链接（以 notice 事件推送）。 |
-| [`upload_media_image`](./api/扩展api/扩展api-media_images.md)（仅 Rust 重构版） | `-` | 上传素材图片（prepare → 预签名 PUT → complete），返回 `image_id` 与 `qqbot-media://image/v1/<token>` 引用。 |
-| [`get_media_image_list`](./api/扩展api/扩展api-media_images.md)（仅 Rust 重构版） | `-` | 素材图片列表，`cursor` 分页。 |
-| [`delete_media_image`](./api/扩展api/扩展api-media_images.md)（仅 Rust 重构版） | `-` | 删除素材图片并释放配额（单机器人上限 100 张）。 |
-| [`send_private_msg_wakeup`](./api/扩展api/扩展api-send_private_msg_wakeup.md) | `私聊 (C2C)` | 发送带 `is_wakeup=true` 的 C2C 召回消息。 |
-| [`put_interaction`](./api/扩展api/扩展api-put_interaction.md) | `-` | 回复按钮交互结果。 |
-| [`delete_group_msg`](./api/扩展api/扩展api-delete_group_msg.md) | `q群 (Group Chat)` | 撤回指定用户在群内的消息。 |
+| [`get_avatar`](../api/扩展api/扩展api-get_avatar.md) | `-` | 获取 QQ 头像直链。 |
+| [`get_robot_share_link`](../api/扩展api/扩展api-get_robot_share_link.md) | `-` | 获取机器人分享链接（以 notice 事件推送）。 |
+| [`upload_media_image`](../api/扩展api/扩展api-media_images.md)（仅 Rust 重构版） | `-` | 上传素材图片（prepare → 预签名 PUT → complete），返回 `image_id` 与 `qqbot-media://image/v1/<token>` 引用。 |
+| [`get_media_image_list`](../api/扩展api/扩展api-media_images.md)（仅 Rust 重构版） | `-` | 素材图片列表，`cursor` 分页。 |
+| [`delete_media_image`](../api/扩展api/扩展api-media_images.md)（仅 Rust 重构版） | `-` | 删除素材图片并释放配额（单机器人上限 100 张）。 |
+| [`send_private_msg_wakeup`](../api/扩展api/扩展api-send_private_msg_wakeup.md) | `私聊 (C2C)` | 发送带 `is_wakeup=true` 的 C2C 召回消息。 |
+| [`put_interaction`](../api/扩展api/扩展api-put_interaction.md) | `-` | 回复按钮交互结果。 |
+| [`delete_group_msg`](../api/扩展api/扩展api-delete_group_msg.md) | `q群 (Group Chat)` | 撤回指定用户在群内的消息。 |
 | `set_group_card` | `-` | QQ 官方 API 未提供设置群名片接口，明确失败回执（retcode 100），不做假成功。 |
 | `set_group_add_request` | `q群 (Group Chat)` | 入群申请审批：真实调用 QQ v2 审批接口（`approve` 映射 `op`，`flag` 为 `join_request_id`）。与 `[CQ:set_group,action=add_request]` 共享实现底层。 |
 | `get_group_info` | `q群 (Group Chat)` | 获取群信息：真实调用 QQ v2 群信息接口，返回群名/简介/成员数；2026-12 起响应额外暴露官方新字段 `owner_openid` / `owner_union_openid`（群主 OpenID / union OpenID）。 |
 | `set_group_ban` / `set_group_whole_ban` | `q群 (Group Chat)` | 群禁言：`set_group_ban` 按官方增量语义提交（`members[{op:add,member_openid,mute_expire_at(RFC3339)}]`；解禁 `op:del` + 空 `mute_expire_at`）；`set_group_whole_ban` **固定失败**——官方 `POST /restrict_chat_setting` 请求体只有 `members`，无全员禁言写入字段，API 路径返回 `retcode=100` + 「官方未提供全员禁言写入字段，仅支持按成员禁言」，**不再提交任何请求**。与 `[CQ:set_group]` 共享实现底层。 |
-| [`get_group_join_request_list`](./api/扩展api/扩展api-get_group_join_request_list.md) | `q群 (Group Chat)` | 入群申请列表：请求 `cursor`（string，优先）/ `limit`（默认 20、上限 50），`next_index`（int）为兼容回退；响应 `list` + `next_cursor`，保留 `join_requests` / `next_index` 兼容别名。返回的 `group_id`/`user_id`/`flag` 可直接回传审批。 |
-| [`get_group_bot_state`](./api/扩展api/扩展api-get_group_bot_state.md) | `q群 (Group Chat)` | 机器人群内状态：新字段 `joined_at`(RFC3339 原样)/`allow_proactive_msg`/`recv_msg_setting`/`member_role` 与官方一致；旧字段 `join_time`(由 `joined_at` 解析的秒级时间戳)/`can_push`/`push_msg_setting`/`role` 保留为别名；2026-12 起响应额外暴露官方新字段 `admin_permissions`（机器人管理员权限，固定 3 项 `remove_member` / `recall_others_message` / `at_all_members` 含群主授权状态）。 |
-| [`get_group_announces`](./api/扩展api/扩展api-get_group_announces.md) | `q群 (Group Chat)` | 群公告列表：真实调用 QQ v2 `GET /v2/groups/{group_openid}/announces`（30QPS，错误码 `11253` 仅白名单）；请求 `group_id` 必选 + `cursor` / `limit`（默认 10、上限 50），响应 `announces[]` + `next_cursor`（nil 统一转成 `[]`）；入群须知（`type=instruction`）仅首页返回且排在最前。官方响应结构与 cursor 格式待联调确认。 |
-| [`join_approval_strategy_create`](./api/扩展api/扩展api-join_approval_strategy.md) / `_list` / `_update` / `_execute` / `_whitelist` / `_delete` | `-` | 入群自动审批策略全生命周期管理（对应 QQ v2 策略接口）。 |
+| [`get_group_join_request_list`](../api/扩展api/扩展api-get_group_join_request_list.md) | `q群 (Group Chat)` | 入群申请列表：请求 `cursor`（string，优先）/ `limit`（默认 20、上限 50），`next_index`（int）为兼容回退；响应 `list` + `next_cursor`，保留 `join_requests` / `next_index` 兼容别名。返回的 `group_id`/`user_id`/`flag` 可直接回传审批。 |
+| [`get_group_bot_state`](../api/扩展api/扩展api-get_group_bot_state.md) | `q群 (Group Chat)` | 机器人群内状态：新字段 `joined_at`(RFC3339 原样)/`allow_proactive_msg`/`recv_msg_setting`/`member_role` 与官方一致；旧字段 `join_time`(由 `joined_at` 解析的秒级时间戳)/`can_push`/`push_msg_setting`/`role` 保留为别名；2026-12 起响应额外暴露官方新字段 `admin_permissions`（机器人管理员权限，固定 3 项 `remove_member` / `recall_others_message` / `at_all_members` 含群主授权状态）。 |
+| [`get_group_announces`](../api/扩展api/扩展api-get_group_announces.md) | `q群 (Group Chat)` | 群公告列表：真实调用 QQ v2 `GET /v2/groups/{group_openid}/announces`（30QPS，错误码 `11253` 仅白名单）；请求 `group_id` 必选 + `cursor` / `limit`（默认 10、上限 50），响应 `announces[]` + `next_cursor`（nil 统一转成 `[]`）；入群须知（`type=instruction`）仅首页返回且排在最前。官方响应结构与 cursor 格式待联调确认。 |
+| [`join_approval_strategy_create`](../api/扩展api/扩展api-join_approval_strategy.md) / `_list` / `_update` / `_execute` / `_whitelist` / `_delete` | `-` | 入群自动审批策略全生命周期管理（对应 QQ v2 策略接口）。 |
 | `get_group_member_list` | `q群 (Group Chat)` | 群成员列表：真实调用 QQ v2 接口，游标分页全量拉取（单页≤30、安全上限 100 页），返回 join_time/role/nickname 真实数据；官方接口不可用时回退 idmap-pro 本地缓存。 |
 | `get_group_member_info` | `q群 (Group Chat)` | 群成员信息：真实调用 QQ v2 接口，失败时回退中性值。 |
 | `set_group_kick` | `q群 (Group Chat)` | 批量移出群成员（单批≤20，`user_id`/`user_ids` 二选一、可合并去重）。**`add_blacklist` 参数已移除（2026-12）**：官方现行请求体仅 `member_openids`，传入 `add_blacklist` warn 忽略（API 直连路径本次补同款 warn）；响应不再含 `add_to_member_blacklist_fail_openids`；黑名单需求改走入群审批接口或 `get/set_group_member_blacklist`（均未动）。与 `[CQ:set_group,action=kick]` 共享实现底层。 |
@@ -82,7 +82,7 @@ suppress_disallowed_intents: true
 - 官方素材错误码（`40035001`~`40035010` 中已覆盖的 8 个）转中文说明（格式错误 / 超限 / 任务过期 / 配额满 / 不存在 / 已过期 / 跨机器人引用等）。
 - `qqbot-media://` 在 Markdown 图片与 keyboard 按钮图片字段中**原样透传**（不下载、不转存）。
 
-详见 [扩展api-media_images](./api/扩展api/扩展api-media_images.md)。
+详见 [扩展api-media_images](../api/扩展api/扩展api-media_images.md)。
 
 ### 假数据诚实化（2026-09）
 
@@ -132,7 +132,7 @@ Markdown 出站: [CQ:at,qq=123213]你好 → <qqbot-at-user id="OpenID"/>你好�
 图文混合 Markdown 出站: 图片[CQ:at,qq=123213]你好 → 图片<qqbot-at-user id="OpenID"/>你好
 ```
 
-详见 [Markdown 中的 CQ at](./cq码/扩展CQ码/扩展cq码-cq-at.md)。
+详见 [Markdown 中的 CQ at](../cq码/扩展CQ码/扩展cq码-cq-at.md)。
 
 ### `[CQ:at,qq=all]` @全体（官方 2026-12-11 新增）
 
@@ -140,7 +140,7 @@ Markdown 出站: [CQ:at,qq=123213]你好 → <qqbot-at-user id="OpenID"/>你好�
 
 出站 `[CQ:at,qq=all]` 在群聊渲染为 `<qqbot-at-everyone />`（CQ 文本 + Markdown 全路径，`handlers/message_parser.go` 的 `cqAtAllRe`）；C2C 路径剥离不产出（官方仅群聊场景有效）。QQ 侧约束（发送者需群管理员、每群每天 1 次）仓库不校验；真实渲染与限额待联调确认。
 
-详见 [CQ at](./cq码/扩展CQ码/扩展cq码-cq-at.md)。
+详见 [CQ at](../cq码/扩展CQ码/扩展cq码-cq-at.md)。
 
 ### `is_full_group_message` 字段
 
@@ -161,7 +161,7 @@ Markdown 出站: [CQ:at,qq=123213]你好 → <qqbot-at-user id="OpenID"/>你好�
 
 - `custom_template_id` / `template_id` 自动注入已移除，模板 `params` 形态废弃：无论 `native_md` 开关取值，图文转 Markdown 都统一构造原生 `markdown.content`，不再产出只带 `params` 的无效载荷。
 - `native_md` 仅作为兼容配置保留，不再改变载荷形态。
-- 显式携带 `custom_template_id` 但 `content` 为空时，群聊与私聊统一回 `retcode=1400`。详见 [Markdown 消息](./文档-markdown消息.md)。
+- 显式携带 `custom_template_id` 但 `content` 为空时，群聊与私聊统一回 `retcode=1400`。详见 [Markdown 消息](../features/markdown.md)。
 
 ### `[CQ:music]`
 
@@ -197,7 +197,7 @@ Markdown 内容中的 `![](path)`：
 
 范围：`q群 (Group Chat)`
 
-`GROUP_MEMBER_ADD` / `GROUP_MEMBER_REMOVE` 转 OneBot notice，`message` 字段附带 `[CQ:member]`。后端用普通 `send_group_msg` 回复时带回该 CQ 码，Gensokyo 会重新路由到真实 q群。详见 [CQ member](./cq码/扩展CQ码/扩展cq码-cq-member.md)。
+`GROUP_MEMBER_ADD` / `GROUP_MEMBER_REMOVE` 转 OneBot notice，`message` 字段附带 `[CQ:member]`。后端用普通 `send_group_msg` 回复时带回该 CQ 码，Gensokyo 会重新路由到真实 q群。详见 [CQ member](../cq码/扩展CQ码/扩展cq码-cq-member.md)。
 
 ### `[CQ:active]`
 
@@ -210,7 +210,7 @@ Markdown 内容中的 `![](path)`：
 
 入站解析时，`ProcessCQActive` 从文本中移除该 CQ 码并在 `foundItems` 中记录。出站发送时，`send_group_msg` 和 `send_private_msg` 检测到 `active` 标记后清空缓存的 `msg_id` 和 `event_id`，强制走主动推送通道。`send_private_msg_wakeup` 中也会跳过 `active` 相关 key 避免误发媒体。
 
-需要 C2C 召回消息时使用 `send_private_msg_wakeup`。详见 [CQ active](./cq码/扩展CQ码/扩展cq码-cq-active.md)。
+需要 C2C 召回消息时使用 `send_private_msg_wakeup`。详见 [CQ active](../cq码/扩展CQ码/扩展cq码-cq-active.md)。
 
 ### `[CQ:wakeup]`
 
@@ -223,7 +223,7 @@ Markdown 内容中的 `![](path)`：
 - 发送结果以 `notice`（`notice_type=c2c_wakeup_resp`）推送给应用端。
 - 群聊消息（`send_group_msg`）中的 `[CQ:wakeup]` 会被跳过，不发送（召回仅支持 C2C）。
 
-详见 [CQ wakeup](./cq码/扩展CQ码/扩展cq码-cq-wakeup.md)。
+详见 [CQ wakeup](../cq码/扩展CQ码/扩展cq码-cq-wakeup.md)。
 
 ### `[CQ:keyboard]`
 
@@ -235,19 +235,19 @@ Markdown 内容中的 `![](path)`：
 - 发送：`send_group_msg` / `send_private_msg` / `send_group_msg_raw` 文本路径在无 markdown 时解析键盘并附加到 `MessageToCreate.Keyboard`，以 `msg_type=0` 文本 + 键盘发送；`specify_user_ids` 虚拟 ID 自动转 OpenID，私聊 `__USER_ID__` 占位符替换为实际用户 OpenID。
 - 与 `[CQ:markdown]` 同存时：markdown JSON 内嵌的 keyboard 优先；markdown 未内嵌 keyboard 时独立 `[CQ:keyboard]` 仍会附加（v013 起支持共存）。
 
-详见 [CQ keyboard](./cq码/扩展CQ码/扩展cq码-cq-keyboard.md)。
+详见 [CQ keyboard](../cq码/扩展CQ码/扩展cq码-cq-keyboard.md)。
 
 ### `[CQ:remove]`
 
 范围：`q群 (Group Chat)`
 
-出站 CQ 码 `[CQ:remove,user_id=虚拟用户ID,msg_id=虚拟消息ID]`，后端通过 `send_group_msg` 携带此 CQ 码即可撤回指定的群消息。`user_id` 和 `msg_id` 均为虚拟 ID，Gensokyo 内部自动转换为 QQ OpenID / 真实 `message_id`。纯 CQ 码的消息不会实际发送。详见 [CQ remove](./cq码/扩展CQ码/扩展cq码-cq-remove.md)。
+出站 CQ 码 `[CQ:remove,user_id=虚拟用户ID,msg_id=虚拟消息ID]`，后端通过 `send_group_msg` 携带此 CQ 码即可撤回指定的群消息。`user_id` 和 `msg_id` 均为虚拟 ID，Gensokyo 内部自动转换为 QQ OpenID / 真实 `message_id`。纯 CQ 码的消息不会实际发送。详见 [CQ remove](../cq码/扩展CQ码/扩展cq码-cq-remove.md)。
 
 ### `[CQ:card]`
 
 范围：`q群 (Group Chat)` / `私聊 (C2C)`
 
-新增扩展 CQ 码 `[CQ:card,title=xxx,desc=xxx,pic=xxx,url=xxx]`，在群聊中发送图文卡片消息（`msg_type=8`）。参数顺序无关，`title` 必填，其余可选。详见 [CQ card](./cq码/扩展CQ码/扩展cq码-cq-card.md)。
+新增扩展 CQ 码 `[CQ:card,title=xxx,desc=xxx,pic=xxx,url=xxx]`，在群聊中发送图文卡片消息（`msg_type=8`）。参数顺序无关，`title` 必填，其余可选。详见 [CQ card](../cq码/扩展CQ码/扩展cq码-cq-card.md)。
 
 **单聊支持（官方 2026-10-28，2026-12 接入）**：`send_private_msg` / `send_private_msg_wakeup` 支持 `msg_type=8` 图文卡片，`[CQ:card]` 内联转换、纯卡片、wakeup 卡三路（`send_private_msg_wakeup` 原「丢弃 + warn」现支持）。`tuwen` 字段 `title`（1-50）/ `description`（1-200）/ `url`、`pic_url`（https，≤1024）经官方文档核验与群聊逐字段一致；卡片 `title` / `desc` 长度仓库不校验（与群聊既有的处理方式一致，官方报错经回执可见）。
 
@@ -257,13 +257,13 @@ Markdown 内容中的 `![](path)`：
 
 范围：`私聊 (C2C)`
 
-新增扩展 CQ 码 `[CQ:input_notify,type=1,second=60]`，在单聊正文发送前先发送"正在输入"状态通知（`msg_type=6`）。详见 [CQ input_notify](./cq码/扩展CQ码/扩展cq码-cq-input_notify.md)。
+新增扩展 CQ 码 `[CQ:input_notify,type=1,second=60]`，在单聊正文发送前先发送"正在输入"状态通知（`msg_type=6`）。详见 [CQ input_notify](../cq码/扩展CQ码/扩展cq码-cq-input_notify.md)。
 
 ### `[CQ:stream]`
 
 范围：`私聊 (C2C)`
 
-新增扩展 CQ 码 `[CQ:stream,type:start,qq:<虚拟ID>]`，支持单聊流式消息。分 start→mid→finish 三阶段逐片发送，实现打字机效果。阶段间通过 `stream_msg_id` 缓存关联。详见 [CQ stream](./cq码/扩展CQ码/扩展cq码-cq-stream.md)。
+新增扩展 CQ 码 `[CQ:stream,type:start,qq:<虚拟ID>]`，支持单聊流式消息。分 start→mid→finish 三阶段逐片发送，实现打字机效果。阶段间通过 `stream_msg_id` 缓存关联。详见 [CQ stream](../cq码/扩展CQ码/扩展cq码-cq-stream.md)。
 
 ### `send_private_msg` 新参数 `suggest_prompt`（2026-12）
 
@@ -362,7 +362,7 @@ Markdown 内容中的 `![](path)`：
 | `idmap-msg.db` | QQ message_id 与虚拟 message_id 的临时映射。 |
 | `idmap.db` | 旧库，仅作为一次性迁移源。 |
 
-> 可通过 `go build -tags map_idmap` 启用 `openid-map.db` / `msgid-map.db` 多桶架构（v2 重构方案），两者的对外行为完全一致。详见 [idmap 文档](./idmap.md)。
+> 可通过 `go build -tags map_idmap` 启用 `openid-map.db` / `msgid-map.db` 多桶架构（v2 重构方案），两者的对外行为完全一致。详见 [idmap 文档](../advanced/idmap.md)。
 
 ### 迁移阻塞式（2026-08-01 修复）
 
@@ -378,7 +378,7 @@ Markdown 内容中的 `![](path)`：
 
 > **2026-08-01 修复：** `ForceUnbindID` 原仅接受 OpenID 入参，用户传虚拟 ID 时查正向 `uin:<虚拟ID>` 找不到直接返回 `unboundCount=0`（表现为 `getid type=18` 返回 false）。现已支持双形式入参：纯数字视为虚拟 ID 先反查 OpenID，非纯数字视为 OpenID 直接清理。
 
-解绑后该 OpenID 彻底无映射，下次 `storeIdentity` 会重新分配唯一虚拟 ID。详见 [idmap 文档](./idmap.md)。
+解绑后该 OpenID 彻底无映射，下次 `storeIdentity` 会重新分配唯一虚拟 ID。详见 [idmap 文档](../advanced/idmap.md)。
 
 规则：
 
@@ -497,6 +497,37 @@ q群消息优先使用 QQ API 的 `member_role`：
 
 指令前缀设为 `""`、`/disabled` 或 `/disabled...` 时视为禁用。
 
+## Web 控制台
+
+### 零构建前端与 WebUI 重写（2026-12）
+
+范围：`网页控制台 (WebUI)`
+
+前端从 `frontend/` Quasar 工程（npm 构建）改为零构建：vendored Vue 3 ESM 与手写 JS 直接落 `webui/dist/` 入库，hash 迷你路由；`frontend/` 整目录移除，CI（`cross_compile.yml`）同步摘除 setup-node / npm ci / npm run build 步骤。
+
+- **新端点**（cookie 鉴权沿用既有中间件；新端点错误体统一 `{"code","message"}`，既有端点 `{"error"}` 不动）：`GET /webui/api/{uin}/devices`（设备连接矩阵）、`GET /webui/api/{uin}/sessions`（反向 / 正向 WS 会话列表）、`DELETE /webui/api/{uin}/sessions/{id}`（断开会话，204；未知 id 404）。
+- **语义**：反向 WS 会话经 DELETE 断开后不会自动重连（`wsclient` closed 守卫），需重启进程恢复；会话 id 为 `rws-` / `fws-` + sha256 前 16 hex，token 不落响应（`redactToken` 脱敏）。
+- **移除死/假路由**：`PUT /api/{uin}`、`POST /api/{uin}/api?name=*`、`GET /api/{uin}/process/status` 已删；`DELETE /api/{uin}/process` 保留但新 UI 不暴露。
+
+### WebUI R2：数据浏览 / 发送消息 / 监控历史 / 首屏保障（2026-12-27）
+
+范围：`webui`、`main.go`、`openbrowser.go`、`httpapi`、`server`、`echo`、`mylog`、`structs`/`config`/`template`
+
+- **数据端点**：`GET data/idmap`（只读，分页 + 搜索）、`GET data/echo`（五类内存缓存：cache / lazy / refidx / counter / routing；重启清空）、`GET data/botstats`（今日收到 / 发出 + 最后消息时间，日计数惰性重置）。
+- **发送与联系人**：`POST messages` 纯文本主动发送（≤2000 runes，CQ / Markdown 原文直发，target 支持 OpenID 或纯数字虚拟 ID 反查；QQ 失败 502、API 未就绪 503）；`GET contacts` 消息台联系人（users / groups 各 500 上限 + 真实 total）。
+- **分页契约**：page 从 1 起、size 默认 50、上限 200（超过静默 clamp）；解析失败或 <1 回 400；page 超范围回空 `items` 加正确 total。
+- **监控历史**：`/api/status` 追加 `history`（启动立即首采 + 5s 一采，环形缓冲 60 条 ≈ 5 分钟，旧→新；small 恒 `[]`）、`counters`（received / sent / errors / slow_events）、`uptime_seconds`、`last_message_time`。
+- **启动顺序重排（首屏保障）**：WebUI/HTTP 服务、监控采样器、`auto_open_webui` 与控制台横幅（字符图 + 控制台地址）整体前移到 token / QQ 连接与反向 WS dial 之前；dial 重试不再阻塞 WebUI；`runtimeState` 守护 apiv1/apiv2/wsClients/processor 跨 goroutine 读写。
+- **新配置项**：`auto_open_webui: false`（启动时自动打开浏览器；仅启动判定一次，修改需重启；门控 `frp_port=0` 且 `disable_webui=false`，不通过记原因日志；就绪轮询 200ms × 5s 后按平台命令打开，失败仅记警告）。
+
+### 消息台持久会话历史（2026-12-27）
+
+范围：`webui`、`Processor`、`dblocation`、`main.go`
+
+- **存储**：bbolt 文件 `message_history.db`（路径经 `dblocation.Resolve`），bucket `messages` 按 `target_type:target` 每联系人存 JSON 环最近 200 条；记录 `{id,ts,direction,content,target_type,target}`；重启不丢。
+- **写入**：`POST messages` 发送成功后记 `out`；入站 `Processor/inbound_bridge.go` 对 c2c / 群文本消息异步旁路记 `in`，不改转发链路。
+- **端点**：`GET /webui/api/{uin}/messages/history?target_type=c2c|group&target=<openid|虚拟ID>&limit=`，200 回 `{"code":0,"message":"ok","data":{"items":[...],"total":N}}`，`limit` 默认 100、上限 200，`ts` 升序；400 / 503 统一 `{"code","message"}`。前端 5s 轮询即可。
+
 ## 架构
 
 ### 分层架构接入
@@ -505,9 +536,9 @@ q群消息优先使用 QQ API 的 `member_role`：
 
 ### 配置版本 2 与自动迁移
 
-本版起 `config.yml` 版本号为 2：18 个旧键改为全小写下划线名并写入 `version: 2`，结构不变、不做扁平化。启动时检测版本 < 2 原地升级（版本链 0 → 1 → 2），原文件备份为同目录 `config.yml.v1.bak`（固定名、已存在则覆盖），写入走临时文件 + 改名，版本 ≥ 2 幂等跳过，任一步失败记录错误并退出进程。键名映射表见[配置指南](/guide/configuration)。
+本版起 `config.yml` 版本号为 2：18 个旧键改为全小写下划线名并写入 `version: 2`，结构不变、不做扁平化。启动时检测版本 < 2 原地升级（版本链 0 → 1 → 2），原文件备份为同目录 `config.yml.v1.bak`（固定名、已存在则覆盖），写入走临时文件 + 改名，版本 ≥ 2 幂等跳过，任一步失败记录错误并退出进程。键名映射表见[配置指南](/config/migration-v2)。
 
-网页控制台保存配置走 解析 → 旧格式转换 → 校验 → 原子写 链路；校验或迁移不通过回 400 且不写盘；保存后不重启进程（热重载接管）。
+网页控制台保存配置走 解析 → 迁移 → 校验 → 原子写 链路；校验或迁移不通过回 400 且不写盘；保存后不重启进程（热重载接管）。
 
 **破坏性变化提示：**
 
